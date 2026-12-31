@@ -1,0 +1,128 @@
+[
+  {
+    "id": "05",
+    "path": "02_sources/05_RMCS/rmcs_ws/src/fast_tf",
+    "url": "https://github.com/qzhhhi/FastTF.git",
+    "sha": "713e2a40f18acae36dfd2f87e67c1c813405b37a",
+    "count": 9,
+    "licenses": [
+      "LICENSE"
+    ],
+    "entry": "02_sources/05_RMCS/rmcs_ws/src/fast_tf/include/fast_tf/impl/joint.hpp",
+    "symbol": "ModificationTrackable",
+    "line": 18,
+    "role": "区分关节状态和坐标树更新。先记录父子坐标系和版本，再比较变换结果。"
+  },
+  {
+    "id": "05",
+    "path": "02_sources/05_RMCS/rmcs_ws/src/rmcs_auto_aim_v2",
+    "url": "https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2.git",
+    "sha": "a261f18c453d26bea7f08335c0daebb4cdda4b36",
+    "count": 208,
+    "licenses": [
+      "LICENSE"
+    ],
+    "entry": "02_sources/05_RMCS/rmcs_ws/src/rmcs_auto_aim_v2/src/io/capturer/imu_snapshot_buffer.hpp",
+    "symbol": "ImuSnapshotBuffer",
+    "line": 20,
+    "role": "只核对上位机 IMU 快照的时间戳、缓冲区与坐标接口，不将上位机依赖移到 F407。"
+  },
+  {
+    "id": "07",
+    "path": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Partner-Supported-Ports",
+    "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel-Partner-Supported-Ports",
+    "sha": "dc3afc6e837426b4bda81bbb6cf45bfb6f34c7e9",
+    "count": 17,
+    "licenses": [
+      "LICENSE"
+    ],
+    "entry": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Partner-Supported-Ports/GCC/AVR_AVRDx/port.c",
+    "symbol": "pxPortInitialiseStack",
+    "line": 61,
+    "role": "对照初始栈和调度端口的边界。AVR 端口不能替换 ARM_CM4F。"
+  },
+  {
+    "id": "07",
+    "path": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Community-Supported-Ports",
+    "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel-Community-Supported-Ports",
+    "sha": "9c5bad7b2f42b4e8420f12290b9bc085d3309e8b",
+    "count": 25,
+    "licenses": [
+      "LICENSE"
+    ],
+    "entry": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Community-Supported-Ports/CCS/C2000_C28x/port.c",
+    "symbol": "xPortStartScheduler",
+    "line": 142,
+    "role": "比较启动调度前的硬件依赖，C28x 端口不能拿来初始化 F407。"
+  },
+  {
+    "id": "13",
+    "path": "02_sources/13_Ceedling/vendor/c_exception",
+    "url": "https://github.com/ThrowTheSwitch/CException.git",
+    "sha": "923835236bd235b62f56bd5fe1b4c185c80325da",
+    "count": 17,
+    "licenses": [
+      "license.txt"
+    ],
+    "entry": "02_sources/13_Ceedling/vendor/c_exception/lib/CException.c",
+    "symbol": "Throw",
+    "line": 3,
+    "role": "查看异常传播及测试隔离。不要在控制任务里照搬非局部跳转。"
+  },
+  {
+    "id": "13",
+    "path": "02_sources/13_Ceedling/vendor/cmock",
+    "url": "https://github.com/ThrowTheSwitch/CMock.git",
+    "sha": "34c26e540301bd434602aad5b6680ef51855bba1",
+    "count": 275,
+    "licenses": [
+      "LICENSE.txt"
+    ],
+    "entry": "02_sources/13_Ceedling/vendor/cmock/lib/cmock.rb",
+    "symbol": "setup_mocks",
+    "line": 32,
+    "role": "从头文件生成主机替身，替换时钟和 HAL 返回值，检查失败与重试。"
+  },
+  {
+    "id": "13",
+    "path": "02_sources/13_Ceedling/vendor/cmock/vendor/c_exception",
+    "url": "https://github.com/throwtheswitch/cexception.git",
+    "sha": "923835236bd235b62f56bd5fe1b4c185c80325da",
+    "count": 17,
+    "licenses": [
+      "license.txt"
+    ],
+    "entry": "02_sources/13_Ceedling/vendor/cmock/vendor/c_exception/lib/CException.h",
+    "symbol": "CEXCEPTION_T",
+    "line": 50,
+    "role": "CMock 自身的异常依赖。核对父路径和版本，避免头文件混用。"
+  },
+  {
+    "id": "13",
+    "path": "02_sources/13_Ceedling/vendor/cmock/vendor/unity",
+    "url": "https://github.com/throwtheswitch/unity.git",
+    "sha": "cb620ee70d3a3750828d44a90cbfa4a997046b69",
+    "count": 181,
+    "licenses": [
+      "LICENSE.txt"
+    ],
+    "entry": "02_sources/13_Ceedling/vendor/cmock/vendor/unity/src/unity.c",
+    "symbol": "UnityDefaultTestRun",
+    "line": 2494,
+    "role": "CMock 内层测试框架。按 include 路径区分外层 Unity。"
+  },
+  {
+    "id": "13",
+    "path": "02_sources/13_Ceedling/vendor/unity",
+    "url": "https://github.com/ThrowTheSwitch/Unity.git",
+    "sha": "cb620ee70d3a3750828d44a90cbfa4a997046b69",
+    "count": 181,
+    "licenses": [
+      "LICENSE.txt"
+    ],
+    "entry": "02_sources/13_Ceedling/vendor/unity/src/unity.c",
+    "symbol": "UnityDefaultTestRun",
+    "line": 2494,
+    "role": "Ceedling 外层测试运行器。不能用独立的项目 14 覆盖锁定版本。"
+  }
+]

@@ -1,0 +1,13 @@
+RX and PID dispatch failures: 0
+ground10: entry=320180 ack=320469 rows=1199 max_abs=0.000005
+ground11: entry=334825 ack=335114 rows=1199 max_abs=0.000005
+ground12: entry=347147 ack=347449 rows=1199 max_abs=0.000005
+Handover C boundaries passed
+stock PID replay matches both calls; max absolute deviation 0.000203
+stock high_max_delta 0.0002 brake_cmd_area_pct 100.0 negative_drive_pats 22 first_negative (59968, 230.84346428571428, -5.0, -800.0, -800.0) min_rpm (59992, 254.84346428571428, -55.0, 450.2, 450.20001220703125) ack (60114, 376.86088095238097, 0.0, -196.0, -196.0)
+clear_entry high_max_delta 0.0002 brake_cmd_area_pct 100.0 negative_drive_pats 22 first_negative (59968, 230.84346428571428, -5.0, -800.0, -800.0) min_rpm (59992, 254.84346428571428, -55.0, 450.2, 450.20001220703125) ack (60114, 376.86088095238097, 0.0, -196.0, -196.0)
+off_90 high_max_delta 0.0002 brake_cmd_area_pct 99.122 negative_drive_pats 0 first_negative (59968, 230.84346428571428, -5.0, 0.0, -800.0) min_rpm (59992, 254.84346428571428, -55.0, 550.0, 450.20001220703125) ack (60114, 376.86088095238097, 0.0, 0.0, -196.0)
+taper_120_20 high_max_delta 0.0002 brake_cmd_area_pct 99.283 negative_drive_pats 0 first_negative (59968, 230.84346428571428, -5.0, 0.0, -800.0) min_rpm (59992, 254.84346428571428, -55.0, 550.0, 450.20001220703125) ack (60114, 376.86088095238097, 0.0, 0.0, -196.0)
+C signed replay +1: 1199 cycles, max error 0.000200
+C signed replay -1: 1199 cycles, max error 0.000200
+Stock state/output equivalence, taper bounds, latch, and same-direction clamp passed

@@ -1,0 +1,47 @@
+C capture boundaries passed
+{
+  "run": 1,
+  "finish": "complete",
+  "pre_rows": 40,
+  "post_rows": 388,
+  "stable_pre_span_ms": 394,
+  "longest_contiguous_valid_pre_ms": 394,
+  "max_post_gap_ms": 1.0,
+  "wheel_feedback": [
+    {
+      "wheel": 0,
+      "invalid_rows": 0,
+      "repeated_tick_rows": 0,
+      "pid_snapshot_value_diff_rows": 0
+    },
+    {
+      "wheel": 1,
+      "invalid_rows": 0,
+      "repeated_tick_rows": 0,
+      "pid_snapshot_value_diff_rows": 388
+    },
+    {
+      "wheel": 2,
+      "invalid_rows": 0,
+      "repeated_tick_rows": 0,
+      "pid_snapshot_value_diff_rows": 388
+    },
+    {
+      "wheel": 3,
+      "invalid_rows": 0,
+      "repeated_tick_rows": 0,
+      "pid_snapshot_value_diff_rows": 388
+    }
+  ],
+  "rx_tick": 16,
+  "rx_dwt": 87024000,
+  "ack_cycle": 806,
+  "ack_delay_ms": 288,
+  "ack_zero": true,
+  "ack_delay_dwt_ms": 288.0,
+  "ack_to_row_dwt_ms": 0.0,
+  "bridge_present": true,
+  "max_commit_cycles": 0
+}
+A/B parser, mismatch rejection and ACK zero validation passed
+Handover C boundaries passed

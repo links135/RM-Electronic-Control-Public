@@ -1,0 +1,81 @@
+{
+  "hclk_hz": 168000000,
+  "window_ms": 300,
+  "min_common_feedback": 0.95,
+  "max_gap_ms": 5,
+  "min_repeats": 3,
+  "thresholds": {
+    "p95_abs_error_rpm": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "near_limit_fraction": 0,
+    "near_limit_span_ms": 0
+  },
+  "groups": {
+    "Z_static": [
+      "check"
+    ],
+    "D_diagonal": [
+      "low"
+    ],
+    "M_mixed": [
+      "low"
+    ]
+  },
+  "trials": [
+    {
+      "id": "Z01",
+      "group": "Z_static",
+      "level": "check",
+      "kind": "diagnostic",
+      "csv": "Z01.csv",
+      "expected_xyw": [
+        0,
+        0,
+        0
+      ],
+      "tolerance_xyw": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "D01",
+      "group": "D_diagonal",
+      "level": "low",
+      "kind": "steady",
+      "csv": "D01.csv",
+      "expected_xyw": [
+        null,
+        null,
+        null
+      ],
+      "tolerance_xyw": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "M01",
+      "group": "M_mixed",
+      "level": "low",
+      "kind": "steady",
+      "csv": "M01.csv",
+      "expected_xyw": [
+        null,
+        null,
+        null
+      ],
+      "tolerance_xyw": [
+        null,
+        null,
+        null
+      ]
+    }
+  ]
+}

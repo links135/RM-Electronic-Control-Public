@@ -1,0 +1,9 @@
+{
+  "kind": "synthetic",
+  "train_id": "mixed",
+  "holdout_id": "spin",
+  "surface": "synthetic",
+  "body_source": "simulator state",
+  "independent_body": true,
+  "commands_before_delay": true
+}

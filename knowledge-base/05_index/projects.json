@@ -1,0 +1,1387 @@
+[
+  {
+    "id": "01",
+    "url": "https://gitee.com/SMBU-POLARBEAR/StandardRobotpp",
+    "folder": "01_StandardRobotpp",
+    "ref": "master",
+    "links": [
+      "https://gitee.com/SMBU-POLARBEAR/StandardRobotpp/blob/master/doc/framework.md"
+    ],
+    "sha": "2722e0d2daba6113c86544d0c6d7918672669601",
+    "format": "Git depth=1",
+    "count": 461,
+    "bytes": 23301239,
+    "code": 399,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/01_StandardRobotpp",
+    "name": "北极熊 StandardRobot++",
+    "keywords": "全向轮 坐标转换 小陀螺 退档",
+    "guide": "03_guides/01_StandardRobotpp.md",
+    "anchors": [
+      {
+        "file": "02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c",
+        "line": 86,
+        "key": "ChassisSetMode"
+      },
+      {
+        "file": "02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c",
+        "line": 152,
+        "key": "ChassisReference"
+      },
+      {
+        "file": "02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c",
+        "line": 322,
+        "key": "ChassisConsole"
+      },
+      {
+        "file": "02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c",
+        "line": 356,
+        "key": "ChassisSendCmd"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/01_StandardRobotpp/LICENSE"
+    ],
+    "inventory": "05_index/files_01.jsonl",
+    "manual_sections": [
+      "10. 高关注开源项目对照与复用方法",
+      "14. 从零设计电控软件：可直接复用的接口约定"
+    ],
+    "algorithm": "先选模式，再生成参考速度。跟随使用 yaw_delta 旋转平移向量，旋转档另给 wz。ChassisConsole 将 ±vx、±vy 除以 √2，与 -L·wz 合成，再除轮半径、乘减速比，送各轮速度环。",
+    "port": "对照 application/ChassisTask.c 的 ChassisWheelSpeedSet。用表格为每个物理轮注明下标、安装方向、单位和减速比。检查本队速度量是否已缩放，不能重复除轮半径。",
+    "acceptance": "分别输入单位 X、Y、W，再输入全零。按映射核对四轮符号和重构速度。退档保留平移时仅移除旋转分量，检查跟随误差有没有重新产生 W。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code ChassisSetMode --id 01 --path \"02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c\" --context 3 --json",
+      "file": "02_sources/01_StandardRobotpp/application/chassis/chassis_omni.c",
+      "ranges": "86-107,152-164,322-336",
+      "inspect": "模式写入与逆解之间要核对锁定、跟随及旋转标志的优先级。记录 mode、spin_flag、shift_flag、yaw_delta 和四个 set，区分按下沿与保持。",
+      "input": "设 yaw_delta=0，vx=1，vy=wz=0，轮半径与减速比均取 1 作归一化。再切到 LOCK。",
+      "expected": "按该数组下标先得到 [-0.7071,-0.7071,0.7071,0.7071]，锁定分支三项参考归零。若仅转向错误，先查减速比和编码器符号，禁止靠改 PID 修正。",
+      "local_case": "01_manual/application/ChassisModeTask.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "02",
+    "url": "https://gitee.com/hnuyuelurm/basic_framework",
+    "folder": "02_basic_framework",
+    "ref": null,
+    "links": [
+      "https://gitee.com/hnuyuelurm/basic_framework/releases"
+    ],
+    "sha": "f1d1048b7afe578b4132f182fc7afbc40c27ec81",
+    "format": "Git depth=1",
+    "count": 504,
+    "bytes": 66728037,
+    "code": 360,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/02_basic_framework",
+    "name": "跃鹿 Gitee 发布线",
+    "keywords": "PID 抗饱和 DWT CAN 分包",
+    "guide": "03_guides/02_basic_framework.md",
+    "anchors": [
+      {
+        "file": "02_sources/02_basic_framework/modules/algorithm/controller.c",
+        "line": 38,
+        "key": "f_Integral_Limit"
+      },
+      {
+        "file": "02_sources/02_basic_framework/modules/algorithm/controller.c",
+        "line": 147,
+        "key": "PIDCalculate"
+      },
+      {
+        "file": "02_sources/02_basic_framework/modules/can_comm/can_comm.c",
+        "line": 26,
+        "key": "CANCommRxCallback"
+      },
+      {
+        "file": "02_sources/02_basic_framework/modules/can_comm/can_comm.c",
+        "line": 13,
+        "key": "CANCommResetRx"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/02_basic_framework/LICENSE"
+    ],
+    "inventory": "05_index/files_02.jsonl",
+    "manual_sections": [
+      "06. 开源阅读顺序",
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "积分限制先预测积分量，再根据误差和历史积分同号关系抑制继续累积。PIDCalculate 读取 DWT 时间差。分包接收按累计长度检查边界，收齐后校验 CRC8。",
+    "port": "先把本队 Algorithm/PID.c 每调用一次的积分单位与按秒积分区分开。建立每轮独立状态，记录调用间隔和饱和方向。多帧接收设计可参考，单帧 0x300 不应加同样的拼包层。",
+    "acceptance": "回放正饱和、反向卸载、回中和任务延迟，比较 ITerm、Iout、Output。输入反向后积分应能退出饱和。乱序、超长包不得刷新有效指令。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code DWT_GetDeltaT --id 02 --path \"02_sources/02_basic_framework/modules/algorithm/controller.c\" --context 3 --json",
+      "file": "02_sources/02_basic_framework/modules/algorithm/controller.c",
+      "ranges": "38-60,147-185",
+      "inspect": "先核对 DeadBand 和 Improve 位，再看 dt、Err、ITerm、Iout，最后看输出限幅。将可变积分、梯形积分和微分滤波分别关闭构造对照。",
+      "input": "给定无饱和、无死区、无改进、Ki=2、误差=10。分别让 dt=0.001 与 0.002 秒。",
+      "expected": "矩形积分增量应为 0.02 与 0.04。若增量相同，核对是否仍是本队按调用累加的 Ki。dt 为零时先规定跳过微分的策略，不能直接执行除法。",
+      "local_case": "01_manual/Algorithm/PID.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "03",
+    "url": "https://github.com/ARM-software/CMSIS-DSP",
+    "folder": "03_CMSIS-DSP",
+    "ref": "main",
+    "links": [
+      "https://github.com/ARM-software/CMSIS-DSP",
+      "https://github.com/ARM-software/CMSIS-DSP/blob/main/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c"
+    ],
+    "sha": "6c27d38bd524ad829e20b2f95d6e792bea6b9b52",
+    "format": "Git depth=1",
+    "count": 6695,
+    "bytes": 219309769,
+    "code": 1689,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/03_CMSIS-DSP",
+    "name": "CMSIS-DSP",
+    "keywords": "二阶滤波 DF2T IIR",
+    "guide": "03_guides/03_CMSIS-DSP.md",
+    "anchors": [
+      {
+        "file": "02_sources/03_CMSIS-DSP/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c",
+        "line": 53,
+        "key": "arm_biquad_cascade_df2T_f32"
+      },
+      {
+        "file": "02_sources/03_CMSIS-DSP/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c",
+        "line": 308,
+        "key": "d1 = pState"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_files": [
+      "02_sources/03_CMSIS-DSP/LICENSE"
+    ],
+    "inventory": "05_index/files_03.jsonl",
+    "manual_sections": [
+      "04. 滤波、姿态解算与台架云台",
+      "06. 开源阅读顺序",
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "每节用两个延迟状态。y=b0·x+d1，下一拍 d1=b1·x+a1·y+d2，d2=b2·x+a2·y。看标量路径和每节末的状态回写。",
+    "port": "用实际采样率设计系数。若设计工具分母采用 1+a1z⁻¹+a2z⁻²，先按 a0 归一化，再反转反馈系数符号。各轮独立状态，确认现有 arm_math.h 和链接库配套。",
+    "acceptance": "冲激、阶跃、静止噪声和回中片段各跑一次。比较整块和分块输出、峰值误差与相位滞后。不要让降噪掩盖真实过零。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code pState --id 03 --path \"02_sources/03_CMSIS-DSP/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c\" --context 3 --json",
+      "file": "02_sources/03_CMSIS-DSP/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c",
+      "ranges": "308-329,394-402",
+      "inspect": "每个二阶节依次核对 b0 b1 b2 a1 a2 及 d1 d2。状态需跨块延续且不能跨轮共用。",
+      "input": "单节系数 [0.5,0,0,0.5,0]、状态全零，给 [1,0,0,0]，整块与两块各算一次。",
+      "expected": "两次都应输出 [0.5,0.25,0.125,0.0625]。后半段全零说明状态被重置，交替变号先查反馈符号。",
+      "local_case": "01_manual/Algorithm/FIR.c"
+    },
+    "dependencies": [],
+    "control_lab": {
+      "methods": "CMSIS FIR9 FIR15 DF2T30 滤波与 EKF 矩阵",
+      "index": "05_index/control_lab.json",
+      "report": "06_control_lab_v7/report.html",
+      "evidence": "主机离线实验 V7 历史回放 参数辨识 质量 惯量 M3508 C620 全向轮 四轮耦合 滑移 功率约束 命令负担 起步功率约束 积分回算 抗饱和 缺帧制动 有界预测 积分释放 重启交接 反馈新鲜度 自适应制动 停车保持 停车禁积分 PID 重复计算 分段增益 合成输入"
+    }
+  },
+  {
+    "id": "04",
+    "url": "https://github.com/ARM-software/CMSIS_5",
+    "folder": "04_CMSIS_5",
+    "ref": "5.9.0",
+    "links": [
+      "https://github.com/ARM-software/CMSIS_5/blob/5.9.0/CMSIS/Core/Include/core_cm4.h"
+    ],
+    "sha": "2b7495b8535bdcb306dac29b9ded4cfb679d7e5c",
+    "format": "Git depth=1",
+    "count": 6807,
+    "bytes": 127770425,
+    "code": 2764,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/04_CMSIS_5",
+    "name": "CMSIS Core M4",
+    "keywords": "HardFault CFSR 异常栈",
+    "guide": "03_guides/04_CMSIS_5.md",
+    "anchors": [
+      {
+        "file": "02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h",
+        "line": 455,
+        "key": "CFSR"
+      },
+      {
+        "file": "02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h",
+        "line": 458,
+        "key": "MMFAR"
+      },
+      {
+        "file": "02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h",
+        "line": 459,
+        "key": "BFAR"
+      },
+      {
+        "file": "02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h",
+        "line": 646,
+        "key": "SCB_CFSR_BFARVALID_Msk"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_files": [
+      "02_sources/04_CMSIS_5/LICENSE.txt"
+    ],
+    "inventory": "05_index/files_04.jsonl",
+    "manual_sections": [
+      "08. AI 开发执行流程",
+      "17. 版本交付、知识传承与 AI 接手"
+    ],
+    "algorithm": "SCB 寄存器布局给出故障类型、访存地址和地址有效位。地址寄存器单独出现数值不能证明这次故障的访问地址。",
+    "port": "沿 Src/stm32f4xx_it.c 找异常入口，对照本队 Drivers 下的头文件。规划保留 CFSR、HFSR、EXC_RETURN、PC、LR 和构建标识。按 MSP/PSP 与浮点扩展帧解析，先验证栈边界。",
+    "acceptance": "拿已有异常快照对照同一 AXF 和 MAP。有效位未置时显示未知，非精确总线错误不把堆栈 PC 当作唯一故障指令。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code SCB_CFSR_BFARVALID_Msk --id 04 --path \"02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h\" --context 3 --json",
+      "file": "02_sources/04_CMSIS_5/CMSIS/Core/Include/core_cm4.h",
+      "ranges": "455-459,645-660",
+      "inspect": "读取转储副本的 CFSR，再掩码判断 BFARVALID、PRECISERR 和 IMPRECISERR。异常帧解析还要确认是否发生入栈失败。",
+      "input": "用离线字典分别放 CFSR=0x8200 和 0x0400，两次 BFAR 都填 0x20000010。",
+      "expected": "第一例可报告精确总线故障与有效地址。第二例只能报告非精确总线故障，不归因到旧 BFAR 或单条 PC。若解码相同，查位偏移和端序。",
+      "local_case": "01_manual/Src/stm32f4xx_it.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "05",
+    "url": "https://github.com/Alliance-Algorithm/RMCS",
+    "folder": "05_RMCS",
+    "ref": "main",
+    "links": [
+      "https://github.com/Alliance-Algorithm/RMCS",
+      "https://github.com/Alliance-Algorithm/RMCS/blob/main/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp"
+    ],
+    "sha": "a27e3d14c36ef8d780287e154b32ed4a70bbbdc9",
+    "format": "Git depth=1",
+    "count": 249,
+    "bytes": 34759042,
+    "code": 149,
+    "lfs": [],
+    "submodules": "[submodule \"rmcs_ws/src/fast_tf\"]\n\tpath = rmcs_ws/src/fast_tf\n\turl = https://github.com/qzhhhi/FastTF.git\n[submodule \"rmcs_ws/src/rmcs_auto_aim_v2\"]\n\tpath = rmcs_ws/src/rmcs_auto_aim_v2\n\turl = https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2.git\n",
+    "path": "02_sources/05_RMCS",
+    "name": "RMCS",
+    "keywords": "全向轮 功率约束 双层控制",
+    "guide": "03_guides/05_RMCS.md",
+    "anchors": [
+      {
+        "file": "02_sources/05_RMCS/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp",
+        "line": 57,
+        "key": "void update()"
+      },
+      {
+        "file": "02_sources/05_RMCS/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp",
+        "line": 129,
+        "key": "Eigen::Vector4d calculate_wheel_pid_torques"
+      },
+      {
+        "file": "02_sources/05_RMCS/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp",
+        "line": 72,
+        "key": "constrain_chassis_control_torque"
+      }
+    ],
+    "license": "未见根许可证",
+    "license_files": [],
+    "inventory": "05_index/files_05.jsonl",
+    "manual_sections": [
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "按左前、左后、右后、右前取反馈，估算车体速度，分开计算车体控制量与轮速修正量，结合功率约束再分配四轮力矩。入口检查指令首分量 NaN。",
+    "port": "在 PC 用四轮向量复算速度和分配结果。F407 侧只考虑固定大小浮点运算，另建力矩到电流的标定。不要把 ROS 组件或功率模型常数直接搬进底盘任务。",
+    "acceptance": "用纯平移、旋转、组合饱和和无效输入比较约束前后各轮值。检查单位、非有限值处理和方向偏差，单轮 V2.6 数据不能独立验证四轮分配。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code calculate_wheel_pid_torques --id 05 --path \"02_sources/05_RMCS/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp\" --context 3 --json",
+      "file": "02_sources/05_RMCS/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp",
+      "ranges": "57-79,129-140,160-166",
+      "inspect": "区分车体速度闭环输出与利用实测车速重构的轮速一致性误差。先读速度向量顺序，再看约束前后的扭矩向量。",
+      "input": "只复算重构步骤，x=1、y=z=0、轮半径=1。记录缩放前后四元组，再给等于重构结果的实测值。",
+      "expected": "乘负比例前 [-1,-1,1,1]，乘后约 [0.7071,0.7071,-0.7071,-0.7071]。差值为零不保证含历史状态的 PID 输出为零。先查轮序和比例。",
+      "local_case": "01_manual/application/ChassisTask.c"
+    },
+    "dependencies": [
+      {
+        "id": "05",
+        "path": "02_sources/05_RMCS/rmcs_ws/src/fast_tf",
+        "url": "https://github.com/qzhhhi/FastTF.git",
+        "sha": "713e2a40f18acae36dfd2f87e67c1c813405b37a",
+        "count": 9,
+        "licenses": [
+          "LICENSE"
+        ],
+        "entry": "02_sources/05_RMCS/rmcs_ws/src/fast_tf/include/fast_tf/impl/joint.hpp",
+        "symbol": "ModificationTrackable",
+        "line": 18,
+        "role": "区分关节状态和坐标树更新。先记录父子坐标系和版本，再比较变换结果。"
+      },
+      {
+        "id": "05",
+        "path": "02_sources/05_RMCS/rmcs_ws/src/rmcs_auto_aim_v2",
+        "url": "https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2.git",
+        "sha": "a261f18c453d26bea7f08335c0daebb4cdda4b36",
+        "count": 208,
+        "licenses": [
+          "LICENSE"
+        ],
+        "entry": "02_sources/05_RMCS/rmcs_ws/src/rmcs_auto_aim_v2/src/io/capturer/imu_snapshot_buffer.hpp",
+        "symbol": "ImuSnapshotBuffer",
+        "line": 20,
+        "role": "只核对上位机 IMU 快照的时间戳、缓冲区与坐标接口，不将上位机依赖移到 F407。"
+      }
+    ]
+  },
+  {
+    "id": "06",
+    "url": "https://github.com/BAOXI11/CBoard_Omni_Chassis",
+    "folder": "06_CBoard_Omni_Chassis",
+    "ref": "main",
+    "links": [
+      "https://github.com/BAOXI11/CBoard_Omni_Chassis/blob/main/application/chassis_task.c"
+    ],
+    "sha": "22db4c26cf8051c424849d283a3e5ede65ad06f3",
+    "format": "Git depth=1",
+    "count": 207,
+    "bytes": 21048348,
+    "code": 195,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/06_CBoard_Omni_Chassis",
+    "name": "CBoard Omni Chassis",
+    "keywords": "全向轮 回中 一阶滤波 刹车",
+    "guide": "03_guides/06_CBoard_Omni_Chassis.md",
+    "anchors": [
+      {
+        "file": "02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c",
+        "line": 412,
+        "key": "chassis_rc_to_control_vector"
+      },
+      {
+        "file": "02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c",
+        "line": 457,
+        "key": "chassis_cmd_slow_set_vx.out = 0"
+      },
+      {
+        "file": "02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c",
+        "line": 572,
+        "key": "omni_inverse"
+      },
+      {
+        "file": "02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c",
+        "line": 144,
+        "key": "chassis_motor_current_for_send"
+      }
+    ],
+    "license": "GPL-3.0-or-later",
+    "license_files": [
+      "02_sources/06_CBoard_Omni_Chassis/LICENSE"
+    ],
+    "inventory": "05_index/files_06.jsonl",
+    "manual_sections": [
+      "03. 调电机与 PID 改进"
+    ],
+    "algorithm": "遥控平移经一阶滤波，特定回中分支直接清滤波输出。反馈侧用 motor_direction 构造逻辑轮速并正解，目标侧用 omni_inverse，发送前还有电流限制。",
+    "port": "沿本队 0x300、模式、四轮目标、PID、0x200 比对实际链路。先找是否存在同类滤波记忆，再决定是否清状态。平移滤波清零不等于旋转制动。",
+    "acceptance": "离线输入阶跃回中、带平移退档和快速重新起步。分别比较滤波输出、目标归零、轮速过零和电流方向。目标已零时优先检查制动环及地面运动。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code chassis_cmd_slow_set_vx --id 06 --path \"02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c\" --context 3 --json",
+      "file": "02_sources/06_CBoard_Omni_Chassis/application/chassis_task.c",
+      "ranges": "451-465,570-573,589-607",
+      "inspect": "检查通道量、死区比较符、滤波器 out、逻辑轮速和发送前符号。RAW 分支和正常速度闭环必须分开追踪。",
+      "input": "先确认 X 死区半宽 D 为正，给非零旧 out，依次测试 0、D−ε、D、D+ε，保持 Y 非零。",
+      "expected": "严格不等式使前两例进入清零，恰等于 D 不通过该分支。区分清零和滤波自然衰减。若 Y 同时归零，检查通道或共享状态。",
+      "local_case": "01_manual/application/ChassisTask.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "07",
+    "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+    "folder": "07_FreeRTOS-Kernel",
+    "ref": "V11.1.0",
+    "links": [
+      "https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/V11.1.0/include/queue.h"
+    ],
+    "sha": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+    "format": "Git depth=1",
+    "count": 811,
+    "bytes": 16535145,
+    "code": 681,
+    "lfs": [],
+    "submodules": "[submodule \"ThirdParty/FreeRTOS-Kernel-Partner-Supported-Ports\"]\n\tpath = portable/ThirdParty/Partner-Supported-Ports\n\turl = https://github.com/FreeRTOS/FreeRTOS-Kernel-Partner-Supported-Ports\n[submodule \"ThirdParty/FreeRTOS-Kernel-Community-Supported-Ports\"]\n\tpath = portable/ThirdParty/Community-Supported-Ports\n\turl = https://github.com/FreeRTOS/FreeRTOS-Kernel-Community-Supported-Ports\n",
+    "path": "02_sources/07_FreeRTOS-Kernel",
+    "name": "FreeRTOS Kernel",
+    "keywords": "跨任务快照 覆写队列 ISR",
+    "guide": "03_guides/07_FreeRTOS-Kernel.md",
+    "anchors": [
+      {
+        "file": "02_sources/07_FreeRTOS-Kernel/include/queue.h",
+        "line": 597,
+        "key": "#define xQueueOverwrite("
+      },
+      {
+        "file": "02_sources/07_FreeRTOS-Kernel/include/queue.h",
+        "line": 1200,
+        "key": "#define xQueueOverwriteFromISR"
+      },
+      {
+        "file": "02_sources/07_FreeRTOS-Kernel/queue.c",
+        "line": 939,
+        "key": "BaseType_t xQueueGenericSend("
+      },
+      {
+        "file": "02_sources/07_FreeRTOS-Kernel/queue.c",
+        "line": 952,
+        "key": "queueOVERWRITE ) &&"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/07_FreeRTOS-Kernel/LICENSE.md"
+    ],
+    "inventory": "05_index/files_07.jsonl",
+    "manual_sections": [
+      "14. 从零设计电控软件：可直接复用的接口约定",
+      "17. 版本交付、知识传承与 AI 接手"
+    ],
+    "algorithm": "覆写队列把最新值替代旧值。实现对 queueOVERWRITE 和非单槽队列的组合设断言。任务接口和中断接口在调度处理上有区别。",
+    "port": "按工程自带内核核对接口。模式、速度、序号和时间戳作为单一结构体复制。最新状态可用单槽，退档边沿必须独立保留。ISR 优先级不满足系统调用条件时不能调用内核 API。",
+    "acceptance": "注入两次快速切档、消费者延迟和计数回绕。每个快照字段必须同代，边沿丢失必须可观测。不要用单槽替换当前 16 槽日志事件队列。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code queueOVERWRITE --id 07 --path \"02_sources/07_FreeRTOS-Kernel/queue.c\" --context 3 --json",
+      "file": "02_sources/07_FreeRTOS-Kernel/queue.c",
+      "ranges": "939-975",
+      "inspect": "用长度 1 的队列存完整快照。分别跟踪生产序号、模式、生成时刻、消费时刻。上游事件计数与最新状态分开。",
+      "input": "消费者暂停期间连续覆盖 (41,2)、(42,1)、(43,2)，之后读取一次。",
+      "expected": "应得到 (43,2)，不能据此声称没有退档。退档计数应由独立事件机制保留一次。长度 2 的覆写不满足该 API 前提。",
+      "local_case": "01_manual/Inc/FreeRTOSConfig.h"
+    },
+    "dependencies": [
+      {
+        "id": "07",
+        "path": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Partner-Supported-Ports",
+        "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel-Partner-Supported-Ports",
+        "sha": "dc3afc6e837426b4bda81bbb6cf45bfb6f34c7e9",
+        "count": 17,
+        "licenses": [
+          "LICENSE"
+        ],
+        "entry": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Partner-Supported-Ports/GCC/AVR_AVRDx/port.c",
+        "symbol": "pxPortInitialiseStack",
+        "line": 61,
+        "role": "对照初始栈和调度端口的边界。AVR 端口不能替换 ARM_CM4F。"
+      },
+      {
+        "id": "07",
+        "path": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Community-Supported-Ports",
+        "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel-Community-Supported-Ports",
+        "sha": "9c5bad7b2f42b4e8420f12290b9bc085d3309e8b",
+        "count": 25,
+        "licenses": [
+          "LICENSE"
+        ],
+        "entry": "02_sources/07_FreeRTOS-Kernel/portable/ThirdParty/Community-Supported-Ports/CCS/C2000_C28x/port.c",
+        "symbol": "xPortStartScheduler",
+        "line": 142,
+        "role": "比较启动调度前的硬件依赖，C28x 端口不能拿来初始化 F407。"
+      }
+    ]
+  },
+  {
+    "id": "08",
+    "url": "https://github.com/HNUYueLuRM/basic_framework",
+    "folder": "08_basic_framework",
+    "ref": "master",
+    "links": [
+      "https://github.com/HNUYueLuRM/basic_framework",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/algorithm/QuaternionEKF.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/algorithm/controller.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/can_comm/can_comm.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/daemon/daemon.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/imu/ins_task.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/message_center/message_center.c",
+      "https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/motor/DJImotor/dji_motor.c"
+    ],
+    "sha": "27b903b615b3bf8bbb7b3f404baf0b36ed6d3080",
+    "format": "Git depth=1",
+    "count": 521,
+    "bytes": 68232973,
+    "code": 376,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/08_basic_framework",
+    "name": "跃鹿 GitHub 开发线",
+    "keywords": "PIDClear 串级控制 积分 姿态 EKF",
+    "guide": "03_guides/08_basic_framework.md",
+    "anchors": [
+      {
+        "file": "02_sources/08_basic_framework/modules/algorithm/controller.c",
+        "line": 215,
+        "key": "PIDClear"
+      },
+      {
+        "file": "02_sources/08_basic_framework/modules/algorithm/controller.c",
+        "line": 147,
+        "key": "PIDCalculate"
+      },
+      {
+        "file": "02_sources/08_basic_framework/modules/motor/DJImotor/dji_motor.c",
+        "line": 233,
+        "key": "void DJIMotorControl"
+      },
+      {
+        "file": "02_sources/08_basic_framework/modules/algorithm/QuaternionEKF.c",
+        "line": 56,
+        "key": "ChiSquareTestThreshold"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/08_basic_framework/LICENSE"
+    ],
+    "inventory": "05_index/files_08.jsonl",
+    "manual_sections": [
+      "03. 调电机与 PID 改进",
+      "04. 滤波、姿态解算与台架云台",
+      "06. 开源阅读顺序",
+      "10. 高关注开源项目对照与复用方法",
+      "14. 从零设计电控软件：可直接复用的接口约定"
+    ],
+    "algorithm": "PIDClear 同时清积分、误差、输出历史并刷新 DWT。DJIMotorControl 按配置串接角度、速度和电流环。四元数 EKF 还有创新一致性检查。",
+    "port": "区分控制权切换和正常停车。前者讨论是否重置历史，后者应避免抹掉制动状态。对本队两次 PID 调用分别观察 SumError 和 Out，先按原参数回放再改单项。",
+    "acceptance": "比较长时间失能后重新接管、快速退档和带平移退档。首拍 dt 不能包含整个失能期。按 V2.6 先筛有效记录，再比较反向峰值与停止时间。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code PIDClear --id 08 --path \"02_sources/08_basic_framework/modules/algorithm/controller.c\" --context 3 --json",
+      "file": "02_sources/08_basic_framework/modules/algorithm/controller.c",
+      "ranges": "147-166,215-226",
+      "inspect": "列清重置范围。PIDClear 刷新 DWT 并清输出和误差历史，不能据此推断所有反馈历史都被清理。分别对照角度、速度、电流环启用位。",
+      "input": "在主机替身中将 Iout、Last_Err、Last_Output 置非零，模拟失能 500 ms，清理后 1 ms 再执行计算。",
+      "expected": "已列状态应清零，下一拍应按约 1 ms 而非 501 ms 更新。若启动尖峰仍在，分别看参考突变、微分首拍和第二遍 PID。",
+      "local_case": "01_manual/Algorithm/PID.c"
+    },
+    "dependencies": [],
+    "control_lab": {
+      "methods": "跃鹿 hnu_limit hnu_variable hnu_dfilter 变速积分 测量微分 hnu_ekf",
+      "index": "05_index/control_lab.json",
+      "report": "06_control_lab_v7/report.html",
+      "evidence": "主机离线实验 V7 历史回放 参数辨识 质量 惯量 M3508 C620 全向轮 四轮耦合 滑移 功率约束 命令负担 起步功率约束 积分回算 抗饱和 缺帧制动 有界预测 积分释放 重启交接 反馈新鲜度 自适应制动 停车保持 停车禁积分 PID 重复计算 分段增益 合成输入"
+    }
+  },
+  {
+    "id": "09",
+    "url": "https://github.com/Meta-Team/Meta-Embedded-NG",
+    "folder": "09_Meta-Embedded-NG",
+    "ref": null,
+    "links": [
+      "https://github.com/Meta-Team/Meta-Embedded-NG"
+    ],
+    "sha": "a0ebb9596b9cf5a827140eb4209af1628ea67525",
+    "format": "Git depth=1",
+    "count": 1698,
+    "bytes": 258311886,
+    "code": 1382,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/09_Meta-Embedded-NG",
+    "name": "Meta Embedded NG",
+    "keywords": "舵轮 角度折返 轮速方向",
+    "guide": "03_guides/09_Meta-Embedded-NG.md",
+    "anchors": [
+      {
+        "file": "02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c",
+        "line": 56,
+        "key": "AGVKinematicsCalculate"
+      },
+      {
+        "file": "02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c",
+        "line": 103,
+        "key": "target_angle = atan2f"
+      },
+      {
+        "file": "02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c",
+        "line": 132,
+        "key": "SetMotorReference"
+      },
+      {
+        "file": "02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c",
+        "line": 145,
+        "key": "UpdateChassisFeedback"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/09_Meta-Embedded-NG/LICENSE"
+    ],
+    "inventory": "05_index/files_09.jsonl",
+    "manual_sections": [
+      "06. 开源阅读顺序"
+    ],
+    "algorithm": "把轮心速度分解为平面向量，求模和 atan2 目标角。角差超 ±90° 时通过轮速反向减小舵角转动，反馈再投影到平面。",
+    "port": "只借鉴坐标分层与角度连续性。当前步兵为固定全向轮，没有舵角自由度。保留 F407 的 bxCAN 和时钟配置，不复用 H7 工程初始化。",
+    "acceptance": "回放 ±90°、±180° 跨界及零速度。比较折返前后的轮心速度向量是否相同。不要把舵轮主动反向解释为步兵过零故障。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code wheel_dir_flag --id 09 --path \"02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c\" --context 3 --json",
+      "file": "02_sources/09_Meta-Embedded-NG/application/chassis/agv_chassis.c",
+      "ranges": "93-125",
+      "inspect": "角度先归一化到 ±180°，再在严格超过 ±90° 时翻转轮向。检查 vel 很小时的提前退出与上次转角保留。",
+      "input": "零偏、当前舵角 0°，输入方位依次为 89°、90°、91°、−91°，模长为 1。",
+      "expected": "相对角应为 89°、90°、−89°、89°，后两项方向取反。若折返前后向量不等先查角度单位。固定全向轮只用此例检查坐标约定。",
+      "local_case": "01_manual/application/ChassisTask.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "10",
+    "url": "https://github.com/RoboMaster/Development-Board-C-Examples",
+    "folder": "10_Development-Board-C-Examples",
+    "ref": "master",
+    "links": [
+      "https://github.com/RoboMaster/Development-Board-C-Examples",
+      "https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/chassis_task.c",
+      "https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/detect_task.c",
+      "https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/20.standard_robot/application/INS_task.c"
+    ],
+    "sha": "59d12b1adcd321dbf1f9e9166aef5eb95ab657bf",
+    "format": "ZIP",
+    "count": 2547,
+    "bytes": 189055502,
+    "code": 2434,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/10_Development-Board-C-Examples",
+    "name": "RoboMaster C 板官方例程",
+    "keywords": "模式切换 离线检测 底盘",
+    "guide": "03_guides/10_Development-Board-C-Examples.md",
+    "anchors": [
+      {
+        "file": "02_sources/10_Development-Board-C-Examples/17.chassis_task/application/chassis_task.c",
+        "line": 135,
+        "key": "void chassis_task("
+      },
+      {
+        "file": "02_sources/10_Development-Board-C-Examples/17.chassis_task/application/chassis_task.c",
+        "line": 387,
+        "key": "void chassis_rc_to_control_vector("
+      },
+      {
+        "file": "02_sources/10_Development-Board-C-Examples/17.chassis_task/application/chassis_task.c",
+        "line": 541,
+        "key": "chassis_vector_to_mecanum_wheel_speed"
+      },
+      {
+        "file": "02_sources/10_Development-Board-C-Examples/17.chassis_task/application/detect_task.c",
+        "line": 207,
+        "key": "void detect_hook"
+      }
+    ],
+    "license": "GPL-3.0-or-later",
+    "license_files": [
+      "02_sources/10_Development-Board-C-Examples/license.txt"
+    ],
+    "inventory": "05_index/files_10.jsonl",
+    "manual_sections": [
+      "04. 滤波、姿态解算与台架云台",
+      "06. 开源阅读顺序",
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "任务分开处理反馈、模式、速度参考及轮速分解。detect_hook 更新设备检测信息，需要继续追踪检测任务及输出端对故障的响应。例程采用麦克纳姆轮分解。",
+    "port": "对照本队 g_rc_can_last_tick 的更新位置、模式任务与电流提交点。为上游遥控、板间帧和轮反馈分别定义有效期，轮速矩阵以本车为准。",
+    "acceptance": "模拟回中且链路正常、旧值持续转发、彻底静默三种情况。分别检查源序号、接收年龄及目标，离线标志不能代替实测停止时间。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code detect_hook --id 10 --path \"02_sources/10_Development-Board-C-Examples/17.chassis_task/application/detect_task.c\" --context 3 --json",
+      "file": "02_sources/10_Development-Board-C-Examples/17.chassis_task/application/detect_task.c",
+      "ranges": "207-234",
+      "inspect": "在 detect_task.c 对照 new_time、last_time、work_time、is_lost 与 data_is_error；再读 chassis_task.c 初始化等待及模式切换。",
+      "input": "构造上次 new_time=100、is_lost=1，本次 tick=125 且数据检查回调返回错误。",
+      "expected": "last_time=100、新时间与 work_time=125、is_lost 清除，仍应看到数据错误。在线不等于有效。若应用直接放行，查输出侧是否检查错误状态。",
+      "local_case": "01_manual/application/DataReceiveTask.c"
+    },
+    "dependencies": [],
+    "control_lab": {
+      "methods": "DJI dji_position 位置式 PID",
+      "index": "05_index/control_lab.json",
+      "report": "06_control_lab_v7/report.html",
+      "evidence": "主机离线实验 V7 历史回放 参数辨识 质量 惯量 M3508 C620 全向轮 四轮耦合 滑移 功率约束 命令负担 起步功率约束 积分回算 抗饱和 缺帧制动 有界预测 积分释放 重启交接 反馈新鲜度 自适应制动 停车保持 停车禁积分 PID 重复计算 分段增益 合成输入"
+    }
+  },
+  {
+    "id": "11",
+    "url": "https://github.com/RoboMaster/RoboRTS-Firmware",
+    "folder": "11_RoboRTS-Firmware",
+    "ref": "icra2021",
+    "links": [
+      "https://github.com/RoboMaster/RoboRTS-Firmware",
+      "https://github.com/RoboMaster/RoboRTS-Firmware/blob/icra2021/doc/en/readme.md"
+    ],
+    "sha": "8cffd936b503eef819fa05265cf0162710c9cb3b",
+    "format": "ZIP",
+    "count": 1257,
+    "bytes": 150355523,
+    "code": 1169,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/11_RoboRTS-Firmware",
+    "name": "RoboRTS Firmware",
+    "keywords": "里程计 加速度积分 电机反馈",
+    "guide": "03_guides/11_RoboRTS-Firmware.md",
+    "anchors": [
+      {
+        "file": "02_sources/11_RoboRTS-Firmware/components/modules/chassis.c",
+        "line": 78,
+        "key": "chassis_pid_calculate"
+      },
+      {
+        "file": "02_sources/11_RoboRTS-Firmware/components/modules/chassis.c",
+        "line": 144,
+        "key": "chassis_set_speed"
+      },
+      {
+        "file": "02_sources/11_RoboRTS-Firmware/components/modules/chassis.c",
+        "line": 120,
+        "key": "mecanum_position_measure"
+      }
+    ],
+    "license": "GPL-3.0-or-later",
+    "license_files": [
+      "02_sources/11_RoboRTS-Firmware/license.txt"
+    ],
+    "inventory": "05_index/files_11.jsonl",
+    "manual_sections": [
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "按时间差将加速度积分进 vx、vy、vw，再使用各电机 speed_rpm 做 PID，编码器反馈进入位置估计。速度命令和加速度命令可能分别保存历史。",
+    "port": "在 PC 复算 period 的毫秒到秒换算。检查本队是否启用距离或位置命令，明确速度目标生产者。麦轮位置估计需换成本队全向轮几何。",
+    "acceptance": "对比速度设零但加速度仍非零、两者都清零、周期突增三种输入。跟踪目标重新出现的首拍，检查旋转时里程计平移漂移。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code chassis_pid_calculate --id 11 --path \"02_sources/11_RoboRTS-Firmware/components/modules/chassis.c\" --context 3 --json",
+      "file": "02_sources/11_RoboRTS-Firmware/components/modules/chassis.c",
+      "ranges": "78-120,144-154",
+      "inspect": "读首次初始化标记、period、acc.ax 与 speed.vx。把写速度和积分更新的相对顺序列入时间线。",
+      "input": "初始化后令 vx=0、ax=1000 个速度单位每秒，随后两次间隔 2 和 3 ms，无其他写入。",
+      "expected": "速度增量分别 2 和 3，最终 5。若回中同时清加速度则保持 0。若相差千倍查毫秒换算，若多实例相互影响查静态 last_time。",
+      "local_case": "01_manual/application/ChassisTask.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "12",
+    "url": "https://github.com/STMicroelectronics/stm32f4xx-hal-driver",
+    "folder": "12_stm32f4xx-hal-driver",
+    "ref": "v1.7.6",
+    "links": [
+      "https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/v1.7.6/Src/stm32f4xx_hal_can.c"
+    ],
+    "sha": "f2aeb9ebc325f19912c1dd2c84fd36a8335c1bff",
+    "format": "ZIP",
+    "count": 200,
+    "bytes": 9912277,
+    "code": 190,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/12_stm32f4xx-hal-driver",
+    "name": "STM32F4 HAL 驱动",
+    "keywords": "bxCAN 邮箱 0x200 丢帧",
+    "guide": "03_guides/12_stm32f4xx-hal-driver.md",
+    "anchors": [
+      {
+        "file": "02_sources/12_stm32f4xx-hal-driver/Src/stm32f4xx_hal_can.c",
+        "line": 1250,
+        "key": "HAL_StatusTypeDef HAL_CAN_AddTxMessage"
+      },
+      {
+        "file": "02_sources/12_stm32f4xx-hal-driver/Src/stm32f4xx_hal_can.c",
+        "line": 1450,
+        "key": "uint32_t HAL_CAN_IsTxMessagePending"
+      },
+      {
+        "file": "02_sources/12_stm32f4xx-hal-driver/Src/stm32f4xx_hal_can.c",
+        "line": 1723,
+        "key": "void HAL_CAN_IRQHandler"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "license_files": [
+      "02_sources/12_stm32f4xx-hal-driver/License.md"
+    ],
+    "inventory": "05_index/files_12.jsonl",
+    "manual_sections": [
+      "09. 通信与整车联调执行流程",
+      "13. 开发调试操作单",
+      "17. 版本交付、知识传承与 AI 接手"
+    ],
+    "algorithm": "发送 API 先检查控制器与邮箱状态，写标识、长度和数据后请求发送。请求返回、邮箱完成、总线成功与电调执行是不同证据。",
+    "port": "以工程 Drivers 内 HAL 为准，对照 modules/motor/DJmotor/CAN_receive.c。标记请求时刻、返回码、邮箱及错误状态。不得用忙等阻塞底盘任务。",
+    "acceptance": "模拟邮箱满和提交失败。按 V2.6 的 t_req、t_ret 复核耗时，缺外部 CAN 时只能报告提交结果，不能推断具体上总线时间。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code HAL_CAN_AddTxMessage --id 12 --path \"02_sources/12_stm32f4xx-hal-driver/Src/stm32f4xx_hal_can.c\" --context 3 --json",
+      "file": "02_sources/12_stm32f4xx-hal-driver/Src/stm32f4xx_hal_can.c",
+      "ranges": "1250-1305,1450-1470",
+      "inspect": "用主机寄存器替身捕获 State、TSR 的 TME 与 CODE、返回码、pTxMailbox 和请求位。调用者只在成功分支使用邮箱输出。",
+      "input": "构造 LISTENING 状态，先将所有 TME 置零，再仅给邮箱 1 空闲且 CODE=1。",
+      "expected": "首例应拒绝，第二例成功时返回掩码 0x2。提交后仍需独立完成证据。失败后若沿用旧掩码，查调用者对返回值的处理。",
+      "local_case": "01_manual/modules/motor/DJmotor/CAN_receive.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "13",
+    "url": "https://github.com/ThrowTheSwitch/Ceedling",
+    "folder": "13_Ceedling",
+    "ref": "master",
+    "links": [
+      "https://github.com/ThrowTheSwitch/Ceedling/tree/master/examples/temp_sensor"
+    ],
+    "sha": "72be83b844151fa0355f90e05c0e341c059944a5",
+    "format": "ZIP",
+    "count": 2120,
+    "bytes": 27540784,
+    "code": 1300,
+    "lfs": [],
+    "submodules": "[submodule \"vendor/c_exception\"]\n\tpath = vendor/c_exception\n\turl = https://github.com/ThrowTheSwitch/CException.git\n\tbranch = master\n[submodule \"vendor/unity\"]\n\tpath = vendor/unity\n\turl = https://github.com/ThrowTheSwitch/Unity.git\n\tbranch = master\n[submodule \"vendor/cmock\"]\n\tpath = vendor/cmock\n\turl = https://github.com/ThrowTheSwitch/CMock.git     \n\tbranch = master\n",
+    "path": "02_sources/13_Ceedling",
+    "name": "Ceedling",
+    "keywords": "测试夹具 滤波器 异常输入",
+    "guide": "03_guides/13_Ceedling.md",
+    "anchors": [
+      {
+        "file": "02_sources/13_Ceedling/examples/temp_sensor/src/TemperatureFilter.c",
+        "line": 15,
+        "key": "TemperatureFilter_Init"
+      },
+      {
+        "file": "02_sources/13_Ceedling/examples/temp_sensor/src/TemperatureFilter.c",
+        "line": 26,
+        "key": "TemperatureFilter_ProcessInput"
+      },
+      {
+        "file": "02_sources/13_Ceedling/examples/temp_sensor/test/TestTemperatureFilter.c",
+        "line": 83,
+        "key": "testShouldResetAverageIfPassedInfinityOrInvalidValue"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/13_Ceedling/license.txt"
+    ],
+    "inventory": "05_index/files_13.jsonl",
+    "manual_sections": [
+      "16. 从代码评审到可复算记录"
+    ],
+    "algorithm": "示例将初始化、首次采样、后续加权更新和无效输入恢复拆成可验证的路径。测试用例展示状态重置及喂入序列的方式。",
+    "port": "在主机隔离纯 C 滤波函数，时钟、CAN 和传感器用测试替身。每例先复位实例，单独定义首次输入无效时的本队策略。无需把 Ruby 放进 F407。",
+    "acceptance": "先用错误实现证明测试能失败，再覆盖首次 NaN、运行中无穷、掉样再恢复、两轮交替输入。检查恢复时间、非有限数传播及状态串扰。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code TemperatureFilter_ProcessInput --id 13 --path \"02_sources/13_Ceedling/examples/temp_sensor/src/TemperatureFilter.c\" --context 3 --json",
+      "file": "02_sources/13_Ceedling/examples/temp_sensor/src/TemperatureFilter.c",
+      "ranges": "15-44",
+      "inspect": "把未初始化和已初始化时的异常输入分开。先找 Init 如何写标记，再看 ProcessInput 首样本直接赋值与后续 0.75/0.25 更新。",
+      "input": "重置后依次送入 20、28、正无穷、24，再独立以 NaN 作第一项。",
+      "expected": "正常前两项输出 20、22；异常后下个有效样本应重新初始化为 24。首项 NaN 走直接赋值路径，不能假定样例已保护首样本。",
+      "local_case": "01_manual/Algorithm/FIR.c"
+    },
+    "dependencies": [
+      {
+        "id": "13",
+        "path": "02_sources/13_Ceedling/vendor/c_exception",
+        "url": "https://github.com/ThrowTheSwitch/CException.git",
+        "sha": "923835236bd235b62f56bd5fe1b4c185c80325da",
+        "count": 17,
+        "licenses": [
+          "license.txt"
+        ],
+        "entry": "02_sources/13_Ceedling/vendor/c_exception/lib/CException.c",
+        "symbol": "Throw",
+        "line": 3,
+        "role": "查看异常传播及测试隔离。不要在控制任务里照搬非局部跳转。"
+      },
+      {
+        "id": "13",
+        "path": "02_sources/13_Ceedling/vendor/cmock",
+        "url": "https://github.com/ThrowTheSwitch/CMock.git",
+        "sha": "34c26e540301bd434602aad5b6680ef51855bba1",
+        "count": 275,
+        "licenses": [
+          "LICENSE.txt"
+        ],
+        "entry": "02_sources/13_Ceedling/vendor/cmock/lib/cmock.rb",
+        "symbol": "setup_mocks",
+        "line": 32,
+        "role": "从头文件生成主机替身，替换时钟和 HAL 返回值，检查失败与重试。"
+      },
+      {
+        "id": "13",
+        "path": "02_sources/13_Ceedling/vendor/cmock/vendor/c_exception",
+        "url": "https://github.com/throwtheswitch/cexception.git",
+        "sha": "923835236bd235b62f56bd5fe1b4c185c80325da",
+        "count": 17,
+        "licenses": [
+          "license.txt"
+        ],
+        "entry": "02_sources/13_Ceedling/vendor/cmock/vendor/c_exception/lib/CException.h",
+        "symbol": "CEXCEPTION_T",
+        "line": 50,
+        "role": "CMock 自身的异常依赖。核对父路径和版本，避免头文件混用。"
+      },
+      {
+        "id": "13",
+        "path": "02_sources/13_Ceedling/vendor/cmock/vendor/unity",
+        "url": "https://github.com/throwtheswitch/unity.git",
+        "sha": "cb620ee70d3a3750828d44a90cbfa4a997046b69",
+        "count": 181,
+        "licenses": [
+          "LICENSE.txt"
+        ],
+        "entry": "02_sources/13_Ceedling/vendor/cmock/vendor/unity/src/unity.c",
+        "symbol": "UnityDefaultTestRun",
+        "line": 2494,
+        "role": "CMock 内层测试框架。按 include 路径区分外层 Unity。"
+      },
+      {
+        "id": "13",
+        "path": "02_sources/13_Ceedling/vendor/unity",
+        "url": "https://github.com/ThrowTheSwitch/Unity.git",
+        "sha": "cb620ee70d3a3750828d44a90cbfa4a997046b69",
+        "count": 181,
+        "licenses": [
+          "LICENSE.txt"
+        ],
+        "entry": "02_sources/13_Ceedling/vendor/unity/src/unity.c",
+        "symbol": "UnityDefaultTestRun",
+        "line": 2494,
+        "role": "Ceedling 外层测试运行器。不能用独立的项目 14 覆盖锁定版本。"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "url": "https://github.com/ThrowTheSwitch/Unity",
+    "folder": "14_Unity",
+    "ref": null,
+    "links": [
+      "https://github.com/ThrowTheSwitch/Unity"
+    ],
+    "sha": "cf021ed54e96f29a6a4c886d01e7ae7b46967318",
+    "format": "ZIP",
+    "count": 185,
+    "bytes": 1260465,
+    "code": 125,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/14_Unity",
+    "name": "Unity",
+    "keywords": "C 单元测试 浮点容差",
+    "guide": "03_guides/14_Unity.md",
+    "anchors": [
+      {
+        "file": "02_sources/14_Unity/src/unity.c",
+        "line": 1138,
+        "key": "UnityAssertFloatsWithin"
+      },
+      {
+        "file": "02_sources/14_Unity/src/unity.c",
+        "line": 2498,
+        "key": "UnityDefaultTestRun"
+      },
+      {
+        "file": "02_sources/14_Unity/src/unity.c",
+        "line": 587,
+        "key": "UnityConcludeTest"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/14_Unity/LICENSE.txt"
+    ],
+    "inventory": "05_index/files_14.jsonl",
+    "manual_sections": [
+      "16. 从代码评审到可复算记录"
+    ],
+    "algorithm": "测试运行器管理单例执行与结果，浮点断言按允许差值比较。先核对构建宏是否启用了浮点测试。",
+    "port": "在主机为 PID 或运动学写独立测试入口。离散模式、序号和饱和标记要求精确相等，连续量根据单位及量化误差指定容差，保留输入向量。",
+    "acceptance": "零输入、正负对称、积分限幅、dt 异常分别成例。故意翻转一轮符号应触发失败，避免只比较四轮总和而漏掉换序。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code UnityAssertFloatsWithin --id 14 --path \"02_sources/14_Unity/src/unity.c\" --context 3 --json",
+      "file": "02_sources/14_Unity/src/unity.c",
+      "ranges": "1138-1153,2498-2513",
+      "inspect": "先确认 UNITY_EXCLUDE_FLOAT 等宏和测试初始化流程，比较断言前后的失败计数。每个反例独立运行，避免前一个失败导致后续断言跳过。",
+      "input": "期望 1.0、绝对容差 0.01，实测分别为 1.005 与 1.02，另单独检查模式整数 1 和 2。",
+      "expected": "第一例通过，第二例必须失败，模式不相等也必须失败。反例未触发时检查 runner 是否包含测试，以及忽略标记和编译宏。",
+      "local_case": "01_manual/Algorithm/PID.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "15",
+    "url": "https://github.com/rm-controls/rm_control",
+    "folder": "15_rm_control",
+    "ref": "master",
+    "links": [
+      "https://github.com/rm-controls/rm_control",
+      "https://github.com/rm-controls/rm_control/blob/master/rm_gazebo/src/rm_robot_hw_sim.cpp"
+    ],
+    "sha": "7d279003362887c979bef3aceec339e5e5d778ca",
+    "format": "Git depth=1",
+    "count": 295,
+    "bytes": 35181353,
+    "code": 87,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/15_rm_control",
+    "name": "rm_control",
+    "keywords": "Gazebo 延迟注入 仿真接口",
+    "guide": "03_guides/15_rm_control.md",
+    "anchors": [
+      {
+        "file": "02_sources/15_rm_control/rm_gazebo/src/rm_robot_hw_sim.cpp",
+        "line": 44,
+        "key": "RmRobotHWSim::initSim"
+      },
+      {
+        "file": "02_sources/15_rm_control/rm_gazebo/src/rm_robot_hw_sim.cpp",
+        "line": 75,
+        "key": "RmRobotHWSim::readSim"
+      },
+      {
+        "file": "02_sources/15_rm_control/rm_gazebo/src/rm_robot_hw_sim.cpp",
+        "line": 117,
+        "key": "RmRobotHWSim::writeSim"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "license_files": [
+      "02_sources/15_rm_control/LICENSE"
+    ],
+    "inventory": "05_index/files_15.jsonl",
+    "manual_sections": [
+      "10. 高关注开源项目对照与复用方法"
+    ],
+    "algorithm": "读仿真状态与写命令分开。写端按关节维护带时间戳的命令队列，按延迟窗口淘汰旧项并取队尾命令，能模拟命令路径滞后。",
+    "port": "仅移植到 PC 回放器。建立相同时间基准的指令、轮速、输出三路表，分别在输入端加延迟和在响应端加惯性。不要在真实底盘任务插入延时。",
+    "acceptance": "相同输入比较零延迟、固定延迟、纯惯性。前者的目标归零时刻应随注入延迟平移，惯性模型只延后轮速衰减。记录采样间隔导致的量化误差。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code cmdBuffer_ --id 15 --path \"02_sources/15_rm_control/rm_gazebo/src/rm_robot_hw_sim.cpp\" --context 3 --json",
+      "file": "02_sources/15_rm_control/rm_gazebo/src/rm_robot_hw_sim.cpp",
+      "ranges": "117-143",
+      "inspect": "writeSim 维护按时间递减的命令队列，比较过期条件是否严格小于当前时间。还要检查已有 joint command 对写入的影响。",
+      "input": "初始化完成后以毫秒相对时间 0、1、2、3 放入 A、B、C、D，delay=2 ms，无时钟重置。",
+      "expected": "第 2 ms 的队尾仍为 A，第 3 ms 为 B。偏一拍先检查小于与小于等于，以及仿真时间跳变，不调整本车 PID。",
+      "local_case": "01_manual/tools/trace_analysis.py"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "16",
+    "url": "https://github.com/ros2/rosbag2",
+    "folder": "16_rosbag2",
+    "ref": null,
+    "links": [
+      "https://github.com/ros2/rosbag2"
+    ],
+    "sha": "1d1748f611d343f419116022a7806620f96398f6",
+    "format": "ZIP",
+    "count": 652,
+    "bytes": 5953758,
+    "code": 397,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/16_rosbag2",
+    "name": "rosbag2",
+    "keywords": "回放 数据同步 时间顺序",
+    "guide": "03_guides/16_rosbag2.md",
+    "anchors": [
+      {
+        "file": "02_sources/16_rosbag2/rosbag2_cpp/src/rosbag2_cpp/readers/sequential_reader.cpp",
+        "line": 175,
+        "key": "SequentialReader::set_read_order"
+      },
+      {
+        "file": "02_sources/16_rosbag2/rosbag2_cpp/src/rosbag2_cpp/readers/sequential_reader.cpp",
+        "line": 184,
+        "key": "SequentialReader::has_next"
+      },
+      {
+        "file": "02_sources/16_rosbag2/rosbag2_cpp/src/rosbag2_cpp/readers/sequential_reader.cpp",
+        "line": 208,
+        "key": "SequentialReader::read_next"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_files": [
+      "02_sources/16_rosbag2/LICENSE",
+      "02_sources/16_rosbag2/NOTICE"
+    ],
+    "inventory": "05_index/files_16.jsonl",
+    "manual_sections": [
+      "16. 从代码评审到可复算记录"
+    ],
+    "algorithm": "顺序读取器区分存储后端、消息转换和文件切换。has_next 检查当前分片，必要时转下一片或按反序回退。",
+    "port": "运行在上位机，板端保留原始计数器。将 V2.6 CSV、CAN 接收时间和录像事件映射到同一时间轴，记录时钟来源、单位、偏移和漂移。",
+    "acceptance": "用两个共同事件核对起止偏移，跨分片检查序号重复、间隙和逆序。无法配准时仅报告各自时钟下的相对时间，不推断链路单程延迟。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code has_next --id 16 --path \"02_sources/16_rosbag2/rosbag2_cpp/src/rosbag2_cpp/readers/sequential_reader.cpp\" --context 3 --json",
+      "file": "02_sources/16_rosbag2/rosbag2_cpp/src/rosbag2_cpp/readers/sequential_reader.cpp",
+      "ranges": "175-222",
+      "inspect": "观察 storage_、read_order_.reverse 及当前分片是否耗尽。时间戳仅用于设备间校时，分片出队顺序不能证明物理先后。",
+      "input": "在支持顺序切换的替身里放 [A,B]、空分片、[C]，按正序读取，并测试未 open 就调用。",
+      "expected": "应跨过空分片得到 A B C 各一次，未打开时进入异常路径。若跨源时间冲突保留原序号再做时钟拟合。",
+      "local_case": "01_manual/tools/parse_trace.py"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "17",
+    "url": "https://github.com/windowsair/elaphureLink",
+    "folder": "17_elaphureLink",
+    "ref": "master",
+    "links": [
+      "https://github.com/windowsair/elaphureLink/blob/master/elaphureLinkAGDI/DbgCM/COLLECT.H"
+    ],
+    "sha": "e7382538766c82121e43cf97352ee31fd23bbf78",
+    "format": "ZIP",
+    "count": 913,
+    "bytes": 8649039,
+    "code": 701,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/17_elaphureLink",
+    "name": "elaphureLink",
+    "keywords": "无线 DAP Keil 无复位 附加",
+    "guide": "03_guides/17_elaphureLink.md",
+    "anchors": [
+      {
+        "file": "02_sources/17_elaphureLink/elaphureLinkAGDI/DbgCM/COLLECT.H",
+        "line": 47,
+        "key": "#define DBGCM_WITHOUT_STOP"
+      },
+      {
+        "file": "02_sources/17_elaphureLink/elaphureLinkAGDI/DbgCM/COLLECT.H",
+        "line": 46,
+        "key": "DBGCM_DS_MONITOR"
+      },
+      {
+        "file": "02_sources/17_elaphureLink/elaphureLinkProxy/proxy.cpp",
+        "line": 6,
+        "key": "class ProxyManager"
+      },
+      {
+        "file": "02_sources/17_elaphureLink/elaphureLinkProxy/proxy.cpp",
+        "line": 26,
+        "key": "is_proxy_running"
+      }
+    ],
+    "license": "BSD-2-Clause，另查 CMSIS-DAP EULA 和第三方条款",
+    "license_files": [
+      "02_sources/17_elaphureLink/License.md"
+    ],
+    "inventory": "05_index/files_17.jsonl",
+    "manual_sections": [
+      "13. 开发调试操作单"
+    ],
+    "algorithm": "宏声明支持 without Stop，并依赖调试监视功能。代理连接状态与目标是否持续运行要分别验证。这份代码无法证明 Horco 驱动实际执行了什么。",
+    "port": "不上板移植。仅核对独立 chassis_capture 工程、探针序号、自动更新 Flash、启动脚本及运行控制。先用 tools/check_capture.py 离线检查，不替换驱动。",
+    "acceptance": "获准联调后对比 heartbeat、uptime、run_id，状态 3 才可两次独立 SAVE。任一复位迹象或异常停机都应保留记录并停止本次采集。文件相同不证明独立读取。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code DBGCM_WITHOUT_STOP --id 17 --path \"02_sources/17_elaphureLink/elaphureLinkAGDI/DbgCM/COLLECT.H\" --context 3 --json",
+      "file": "02_sources/17_elaphureLink/elaphureLinkAGDI/DbgCM/COLLECT.H",
+      "ranges": "45-55",
+      "inspect": "先核对编译特性依赖，再读 proxy.cpp 中 client_ 和套接字状态。独立观察芯片运行证据，不用网络连接成功替代 CPU 状态。",
+      "input": "对照宏组合 WITHOUT_STOP=1 且 DS_MONITOR=0，以及两者均为 1；用既有离线记录模拟 uptime 倒退。",
+      "expected": "第一组命中编译保护，第二组仅满足该保护。若 uptime 回退且不能解释为回绕，标记可能复位，中止对该次连续性的判断。",
+      "local_case": "01_manual/MDK-ARM/chassis_capture.uvoptx"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "18",
+    "url": "https://github.com/xioTechnologies/Fusion",
+    "folder": "18_Fusion",
+    "ref": "main",
+    "links": [
+      "https://github.com/xioTechnologies/Fusion",
+      "https://github.com/xioTechnologies/Fusion/blob/main/Fusion/FusionAhrs.c"
+    ],
+    "sha": "1c688c3e924e22b3173c4475b334a9f2cf48f551",
+    "format": "ZIP",
+    "count": 51,
+    "bytes": 1555846,
+    "code": 38,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/18_Fusion",
+    "name": "Fusion AHRS",
+    "keywords": "四元数 姿态 加速度拒绝 偏航",
+    "guide": "03_guides/18_Fusion.md",
+    "anchors": [
+      {
+        "file": "02_sources/18_Fusion/Fusion/FusionAhrs.c",
+        "line": 79,
+        "key": "void FusionAhrsSetSettings"
+      },
+      {
+        "file": "02_sources/18_Fusion/Fusion/FusionAhrs.c",
+        "line": 155,
+        "key": "FusionAhrsUpdate("
+      },
+      {
+        "file": "02_sources/18_Fusion/Fusion/FusionAhrs.c",
+        "line": 433,
+        "key": "FusionAhrsUpdateNoMagnetometer"
+      }
+    ],
+    "license": "MIT",
+    "license_files": [
+      "02_sources/18_Fusion/LICENSE.md"
+    ],
+    "inventory": "05_index/files_18.jsonl",
+    "manual_sections": [
+      "04. 滤波、姿态解算与台架云台",
+      "06. 开源阅读顺序",
+      "10. 高关注开源项目对照与复用方法",
+      "15. 控制算法、车型迁移与资源预算"
+    ],
+    "algorithm": "输入陀螺为度每秒、加速度为 g。内部换算半角速度，估计重力方向，按加速度偏差及恢复计数调节反馈。该版本 gain 或 rejectionTimeout 为零可关闭拒绝机制。",
+    "port": "先在 PC 与本队 Algorithm/QuaternionEKF.c 共用同一 IMU 文件。统一轴向、时间、安装旋转和四元数顺序。核对本版本采样周期接口，避免弧度重复换算。",
+    "acceptance": "回放静置、已知转角和短时加速。比较姿态误差、四元数范数、accelerometerIgnored、恢复时间和长时偏航漂移。无外部航向时不承诺绝对 yaw。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code accelerationRejection --id 18 --path \"02_sources/18_Fusion/Fusion/FusionAhrs.c\" --context 3 --json",
+      "file": "02_sources/18_Fusion/Fusion/FusionAhrs.c",
+      "ranges": "86-100,238-258",
+      "inspect": "核对采样率、拒绝时长和增益。先确认 startup 是否退出，再看半重力残差平方、忽略标志和恢复计数。",
+      "input": "假定 sampleRate=500 Hz、rejectionTimeout=2 s，增益非零。分别给有效静止采样与零加速度向量。",
+      "expected": "内部计数阈值为 1000。零向量不会作为正常倾角观测。若拒绝始终失效，先查增益、启动阶段和拒绝功能配置。",
+      "local_case": "01_manual/Algorithm/QuaternionEKF.c"
+    },
+    "dependencies": [],
+    "control_lab": {
+      "methods": "Fusion fusion_base fusion_gate 加速度门控 姿态解算",
+      "index": "05_index/control_lab.json",
+      "report": "06_control_lab_v7/report.html",
+      "evidence": "主机离线实验 V7 历史回放 参数辨识 质量 惯量 M3508 C620 全向轮 四轮耦合 滑移 功率约束 命令负担 起步功率约束 积分回算 抗饱和 缺帧制动 有界预测 积分释放 重启交接 反馈新鲜度 自适应制动 停车保持 停车禁积分 PID 重复计算 分段增益 合成输入"
+    }
+  },
+  {
+    "id": "19",
+    "url": "https://github.com/yssickjgd/robowalker_train",
+    "folder": "19_robowalker_train",
+    "ref": "main",
+    "links": [
+      "https://github.com/yssickjgd/robowalker_train/blob/main/readme.md"
+    ],
+    "sha": "ef5a80641f1bde6dd07b09b3925ad6d45b038b8c",
+    "format": "ZIP",
+    "count": 59453,
+    "bytes": 4386765933,
+    "code": 52750,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/19_robowalker_train",
+    "name": "中国科大 RoboWalker",
+    "keywords": "培训 前馈 PID 积分分离",
+    "guide": "03_guides/19_robowalker_train.md",
+    "anchors": [
+      {
+        "file": "02_sources/19_robowalker_train/01_electrical/03_motor_control/09_test_feedforward_pid/test_feedforward_pid/User/alg_pid.cpp",
+        "line": 37,
+        "key": "Class_PID::Init"
+      },
+      {
+        "file": "02_sources/19_robowalker_train/01_electrical/03_motor_control/09_test_feedforward_pid/test_feedforward_pid/User/alg_pid.cpp",
+        "line": 198,
+        "key": "Class_PID::TIM_Adjust_PeriodElapsedCallback"
+      },
+      {
+        "file": "02_sources/19_robowalker_train/01_electrical/03_motor_control/09_test_feedforward_pid/test_feedforward_pid/User/alg_pid.cpp",
+        "line": 297,
+        "key": "f_out = (Target"
+      }
+    ],
+    "license": "未见根许可证",
+    "license_files": [],
+    "inventory": "05_index/files_19.jsonl",
+    "manual_sections": [
+      "06. 开源阅读顺序"
+    ],
+    "algorithm": "定时回调用 speed_ratio、D_T 和误差更新积分，在分离条件下清积分。前馈项为目标差分乘 K_F，最终与 P、I、D 相加。目标阶跃会产生单拍前馈，不能按连续速度前馈解释。",
+    "port": "先比较 07 单环、08 多环、09 前馈例程。把 C++ 成员映射成每轮独立状态。核实 D_T、K_I 为零时限幅分支、目标差分与采样率的关系。不要整套移入 Keil。",
+    "acceptance": "回放斜坡、突变回中、退档立即起步和周期变化。分别输出 f_out、Integral_Error 和 Out。前馈置零应恢复可比基线，切档尖峰须独立量化。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code Pre_Target --id 19 --path \"02_sources/19_robowalker_train/01_electrical/03_motor_control/09_test_feedforward_pid/test_feedforward_pid/User/alg_pid.cpp\" --context 3 --json",
+      "file": "02_sources/19_robowalker_train/01_electrical/03_motor_control/09_test_feedforward_pid/test_feedforward_pid/User/alg_pid.cpp",
+      "ranges": "284-312",
+      "inspect": "记录 Target、Pre_Target、Now、Pre_Now、D_First、D_T、K_F 与 Out_Max。先隔离前馈，再单独启用微分，不能把目标差分与测量差分混为一谈。",
+      "input": "假定未限幅，目标 100→0，测量不变，K_F=0.2，K_D=0.01，D_T=0.001 s。",
+      "expected": "首拍前馈 −20，误差微分 −1000，测量微分为 0。下一拍目标不变时前馈归零。若组合输出不符，查积分与最终限幅。",
+      "local_case": "01_manual/Algorithm/PID.c"
+    },
+    "dependencies": []
+  },
+  {
+    "id": "20",
+    "url": "https://github.com/zephyrproject-rtos/zephyr",
+    "folder": "20_zephyr",
+    "ref": "v4.2.0",
+    "links": [
+      "https://github.com/zephyrproject-rtos/zephyr/blob/main/doc/develop/twister/index.rst",
+      "https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/subsys/fs/nvs/nvs.c"
+    ],
+    "sha": "413b789deb391d3a37d06b463288a5fe765ee57e",
+    "format": "ZIP",
+    "count": 48345,
+    "bytes": 230128369,
+    "code": 12657,
+    "lfs": [],
+    "submodules": "",
+    "path": "02_sources/20_zephyr",
+    "name": "Zephyr NVS",
+    "keywords": "参数保存 掉电恢复 校验",
+    "guide": "03_guides/20_zephyr.md",
+    "anchors": [
+      {
+        "file": "02_sources/20_zephyr/subsys/fs/nvs/nvs.c",
+        "line": 445,
+        "key": "nvs_flash_wrt_entry"
+      },
+      {
+        "file": "02_sources/20_zephyr/subsys/fs/nvs/nvs.c",
+        "line": 1064,
+        "key": "ssize_t nvs_write"
+      },
+      {
+        "file": "02_sources/20_zephyr/subsys/fs/nvs/nvs.c",
+        "line": 1204,
+        "key": "ssize_t nvs_read_hist"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_files": [
+      "02_sources/20_zephyr/LICENSE"
+    ],
+    "inventory": "05_index/files_20.jsonl",
+    "manual_sections": [
+      "15. 控制算法、车型迁移与资源预算",
+      "16. 从代码评审到可复算记录",
+      "17. 版本交付、知识传承与 AI 接手"
+    ],
+    "algorithm": "写入路径先写数据，失败直接返回。成功后再生成带 CRC8 的元数据并写入。数据 CRC 为可选配置，元数据校验不能直接替代载荷校验。",
+    "port": "只借鉴提交顺序。按 F407 实际扇区、链接脚本和 Bootloader 边界重新设计，不复制 Zephyr 的地址和驱动。参数含版本、长度、序号、范围、载荷校验和最后提交标志。",
+    "acceptance": "在内存镜像模拟逐步中断写入、损坏载荷、版本不兼容和序号回绕。恢复只能选择完整且合法的记录，否则回到已批准默认值。Twister 主线测试文档另存于 04_reference。",
+    "offline_case": {
+      "command": "python -I -X utf8 tools/search.py --code nvs_flash_wrt_entry --id 20 --path \"02_sources/20_zephyr/subsys/fs/nvs/nvs.c\" --context 3 --json",
+      "file": "02_sources/20_zephyr/subsys/fs/nvs/nvs.c",
+      "ranges": "445-473,1165-1180",
+      "inspect": "将 nvs_flash_data_wrt、可选数据 CRC、nvs_ate_crc8_update 和 nvs_flash_ate_wrt 按顺序标记。先写载荷再写提交元数据。",
+      "input": "用内存模型保留旧值 A，写新值 B 时在写数据前、数据后但元数据前、元数据有效后三处模拟中断。",
+      "expected": "按提交协议分别期望恢复 A、A、B。载荷破坏另测数据校验，不能用 ATE 校验代替载荷验证。不要在本车 Flash 上做破坏性演练。",
+      "local_case": "01_manual/MDK-ARM/chassis_sram.sct"
+    },
+    "dependencies": []
+  }
+]

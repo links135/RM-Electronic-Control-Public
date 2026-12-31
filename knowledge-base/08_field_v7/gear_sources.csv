@@ -1,0 +1,23 @@
+﻿路径,行,目标直接列出,命中片段
+application/ChassisTask.c,69,True,ChassisWheelSpeedSet[0] = -chassis.ChassisSpeedset_X + chassis.ChassisSpeedset_Y - MOTOR_DISTANCE_TO_CENTER * chassis.ChassisSpeedset_W;
+application/ChassisTask.c,70,True,ChassisWheelSpeedSet[1] = -chassis.ChassisSpeedset_X - chassis.ChassisSpeedset_Y - MOTOR_DISTANCE_TO_CENTER * chassis.ChassisSpeedset_W;
+application/ChassisTask.c,71,True,ChassisWheelSpeedSet[2] = +chassis.ChassisSpeedset_X - chassis.ChassisSpeedset_Y - MOTOR_DISTANCE_TO_CENTER * chassis.ChassisSpeedset_W;
+application/ChassisTask.c,72,True,ChassisWheelSpeedSet[3] = +chassis.ChassisSpeedset_X + chassis.ChassisSpeedset_Y - MOTOR_DISTANCE_TO_CENTER * chassis.ChassisSpeedset_W;
+application/ChassisTask.c,74,True,chassis.ChassisSpeedX = CHASSIS_MOTOR_RPM_TO_VECTOR_SEN *
+application/ChassisTask.c,77,True,chassis.ChassisSpeedY =  CHASSIS_MOTOR_RPM_TO_VECTOR_SEN *
+application/ChassisTask.c,80,True,chassis.ChassisSpeedW =  CHASSIS_MOTOR_RPM_TO_VECTOR_SEN *
+application/ChassisTask.c,82,True,MOTOR_SPEED_TO_CHASSIS_SPEED_WZ / MOTOR_DISTANCE_TO_CENTER;
+application/ChassisTask.c,125,True,float delta_counts = METERS_TO_ENCODER_COUNTS(distance_m);
+application/ChassisTask.c,135,True,float x_counts = METERS_TO_ENCODER_COUNTS(x_m);
+application/ChassisTask.c,136,True,float y_counts = METERS_TO_ENCODER_COUNTS(y_m);
+application/ChassisTask.h,8,True,"#define M3508_MOTOR_RPM_TO_VECTOR 0.000545f // 0.000545f = (1/60) * (1/15.7647) * (3.14159265359 * 0.164), rpm -> m/s"
+application/ChassisTask.h,13,True,#define CHASSIS_MOTOR_RPM_TO_VECTOR_SEN 0.000545f
+application/ChassisTask.h,19,True,#define MOTOR_DISTANCE_TO_CENTER 0.20f
+application/ChassisTask.h,22,True,#define WHEEL_DIAMETER_M       0.164f   // 轮径，单位 m，按实际轮子修改
+application/ChassisTask.h,23,True,#define M3508_GEAR_RATIO       15.7647f    // M3508 减速箱减速比
+application/ChassisTask.h,24,True,#define ENCODER_COUNTS_PER_REV 8192.0f  // 编码器 0~8191
+application/ChassisTask.h,25,True,#define METERS_TO_ENCODER_COUNTS(m) \
+application/ChassisTask.h,26,True,((m) / (3.14159265359f * WHEEL_DIAMETER_M) * M3508_GEAR_RATIO * ENCODER_COUNTS_PER_REV)
+application/TriggerTask.c,12,True,"#define TRIGGER_ECD_PER_REV       737280.0f// 8192*36(电机内减速比)*2.5(外齿轮1:2.5),拨盘一圈的转子编码器数"
+zBfengCode/Bfeng_Module/Bfeng_motor.c,133,False,if(pMotor->ratio == 0) break;//根据减速比判断是否需要进行圈数更新
+zBfengCode/Bfeng_Module/Bfeng_motor.h,14,False,const u16 ratio;    // 电机减速比

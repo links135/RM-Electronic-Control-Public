@@ -1,0 +1,43 @@
+{
+  "hclk_hz": 168000000,
+  "window_ms": 300,
+  "min_common_feedback": 0.95,
+  "max_gap_ms": 5,
+  "min_repeats": 3,
+  "thresholds": {
+    "p95_abs_error_rpm": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "near_limit_fraction": 0.05,
+    "near_limit_span_ms": 10
+  },
+  "groups": {
+    "demo_diagonal_ground": [
+      "low",
+      "middle",
+      "high"
+    ]
+  },
+  "trials": [
+    {
+      "id": "demo_low_01",
+      "group": "demo_diagonal_ground",
+      "level": "low",
+      "kind": "steady",
+      "csv": "samples/demo_low_01.csv",
+      "expected_xyw": [
+        1000,
+        500,
+        0
+      ],
+      "tolerance_xyw": [
+        20,
+        20,
+        10
+      ]
+    }
+  ]
+}

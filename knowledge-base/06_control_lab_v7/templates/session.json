@@ -1,0 +1,14 @@
+{
+  "kind": "field",
+  "train_id": "",
+  "holdout_id": "",
+  "surface": "",
+  "body_source": "",
+  "independent_body": false,
+  "commands_before_delay": false,
+  "r": null,
+  "d": null,
+  "kt": null,
+  "delay": null,
+  "bus": null
+}

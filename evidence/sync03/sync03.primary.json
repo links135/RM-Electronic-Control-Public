@@ -1,0 +1,419 @@
+{
+  "version": 27,
+  "run": 3,
+  "wheel": 0,
+  "trigger_kind": 5,
+  "arm_kind": 5,
+  "exit_mode": 3,
+  "sha256": "29693cb87d6b618e1d30cae7322f2cfa4e77534e4ffeb0e8ab862a6d15378f3b",
+  "dual_read": true,
+  "data_quality": "B",
+  "trial_validity": "invalid",
+  "trial_outcome": "reverse_uncertain",
+  "quality": "B",
+  "issues": [
+    "feedback cadence warning"
+  ],
+  "feedback": {
+    "fresh": 862,
+    "rows": 1200,
+    "fresh_ratio": 0.7183333333333334,
+    "repeat_rows": 338,
+    "unknown_rows": 0,
+    "longest_without_new": 1,
+    "max_age_ms": 1.3093809523809523,
+    "p95_gap_ms": 2.0172857142857765,
+    "p99_gap_ms": 2.0616428571429424,
+    "max_gap_ms": 2.0939642857142644,
+    "near_stop_ratio": 0.65,
+    "critical_windows": [
+      [
+        0.5198035714285715,
+        0.675
+      ],
+      [
+        54.3426369047619,
+        0.675
+      ],
+      [
+        57.32863690476191,
+        0.675
+      ],
+      [
+        66.4086369047619,
+        0.675
+      ],
+      [
+        81.25285119047619,
+        0.675
+      ],
+      [
+        84.23992261904762,
+        0.675
+      ],
+      [
+        225.76377976190477,
+        0.725
+      ],
+      [
+        685.2730416666667,
+        0.6666666666666666
+      ],
+      [
+        695.1394702380952,
+        0.675
+      ],
+      [
+        703.2282797619048,
+        0.6666666666666666
+      ],
+      [
+        711.0786607142858,
+        0.65
+      ],
+      [
+        725.0715476190477,
+        0.675
+      ],
+      [
+        732.0060297619048,
+        0.725
+      ],
+      [
+        740.0731904761905,
+        0.775
+      ],
+      [
+        749.0420297619048,
+        0.825
+      ],
+      [
+        755.0132440476191,
+        0.875
+      ],
+      [
+        807.8582797619048,
+        0.65
+      ],
+      [
+        823.823744047619,
+        0.6666666666666666
+      ],
+      [
+        831.671994047619,
+        0.675
+      ],
+      [
+        835.7872440476191,
+        0.6666666666666666
+      ],
+      [
+        915.4502797619048,
+        0.675
+      ],
+      [
+        927.4495654761905,
+        0.675
+      ],
+      [
+        933.4005654761905,
+        0.675
+      ],
+      [
+        937.5777083333334,
+        0.6666666666666666
+      ],
+      [
+        942.2912797619048,
+        0.675
+      ],
+      [
+        961.2342083333334,
+        0.6666666666666666
+      ],
+      [
+        963.2116369047619,
+        0.675
+      ],
+      [
+        964.570494047619,
+        0.6666666666666666
+      ],
+      [
+        973.589994047619,
+        0.6666666666666666
+      ],
+      [
+        995.1430892857143,
+        0.675
+      ],
+      [
+        1013.0783035714286,
+        0.675
+      ],
+      [
+        1019.0654464285715,
+        0.7
+      ],
+      [
+        1022.080375,
+        0.7
+      ],
+      [
+        1056.9389821428572,
+        0.925
+      ],
+      [
+        1064.966755952381,
+        0.85
+      ],
+      [
+        1077.820994047619,
+        0.8
+      ],
+      [
+        1083.7914226190476,
+        0.7777777777777778
+      ],
+      [
+        1095.7557083333334,
+        0.6666666666666666
+      ]
+    ]
+  },
+  "trial": {
+    "pre_rpm": 3071.0,
+    "pre_samples": 75,
+    "post_samples": 786,
+    "first_settled_ms": null,
+    "settled_ms": null,
+    "reverse_ms": null,
+    "peak_reverse_rpm": 1011.0,
+    "reverse_count": 7,
+    "reverse_events": [
+      {
+        "start_ms": 84.23992261904762,
+        "end_ms": 685.2730416666667,
+        "peak_rpm": 1011.0,
+        "reverse_sample_count": 430,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 413.46688095238085,
+        "duration_lower_ms": 601.033119047619,
+        "duration_upper_ms": 604.5921904761905,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 2.08606547619047,
+        "left_gap_ms": 1.6740714285714233,
+        "right_gap_ms": 1.884999999999991,
+        "sparse": true
+      },
+      {
+        "start_ms": 695.1394702380952,
+        "end_ms": 711.0786607142858,
+        "peak_rpm": 229.0,
+        "reverse_sample_count": 12,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 387.6612619047618,
+        "duration_lower_ms": 15.93919047619056,
+        "duration_upper_ms": 19.864952380952445,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 1.987374999999929,
+        "left_gap_ms": 1.8862619047619091,
+        "right_gap_ms": 2.0394999999999754,
+        "sparse": true
+      },
+      {
+        "start_ms": 725.0715476190477,
+        "end_ms": 740.0731904761905,
+        "peak_rpm": 155.0,
+        "reverse_sample_count": 11,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 358.6667321428571,
+        "duration_lower_ms": 15.00164285714277,
+        "duration_upper_ms": 17.919226190476138,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 2.0868630952380727,
+        "left_gap_ms": 2.018458333333342,
+        "right_gap_ms": 0.8991250000000264,
+        "sparse": true
+      },
+      {
+        "start_ms": 749.0420297619048,
+        "end_ms": 807.8582797619048,
+        "peak_rpm": 168.0,
+        "reverse_sample_count": 52,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 290.88164285714277,
+        "duration_lower_ms": 58.81624999999997,
+        "duration_upper_ms": 60.83039285714278,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 2.0721785714285943,
+        "left_gap_ms": 1.0871071428571213,
+        "right_gap_ms": 0.9270357142856938,
+        "sparse": true
+      },
+      {
+        "start_ms": 823.823744047619,
+        "end_ms": 835.7872440476191,
+        "peak_rpm": 134.0,
+        "reverse_sample_count": 9,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 262.95267857142846,
+        "duration_lower_ms": 11.963500000000067,
+        "duration_upper_ms": 14.950714285714298,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 1.9580357142856428,
+        "left_gap_ms": 1.1231785714285252,
+        "right_gap_ms": 1.8640357142857056,
+        "sparse": true
+      },
+      {
+        "start_ms": 933.4005654761905,
+        "end_ms": 942.2912797619048,
+        "peak_rpm": 147.0,
+        "reverse_sample_count": 7,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 156.44864285714277,
+        "duration_lower_ms": 8.890714285714239,
+        "duration_upper_ms": 12.014107142857142,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 1.7774583333333567,
+        "left_gap_ms": 1.819214285714338,
+        "right_gap_ms": 1.3041785714285652,
+        "sparse": true
+      },
+      {
+        "start_ms": 961.2342083333334,
+        "end_ms": 964.570494047619,
+        "peak_rpm": 105.0,
+        "reverse_sample_count": 3,
+        "category": "reverse_uncertain",
+        "reverse_confirmed": false,
+        "event_truncated": false,
+        "post_event_coverage_ms": 134.1694285714285,
+        "duration_lower_ms": 3.336285714285623,
+        "duration_upper_ms": 5.959142857142865,
+        "duration_ms": null,
+        "pulse": null,
+        "angle_deg": null,
+        "max_gap_ms": 1.9774285714285043,
+        "left_gap_ms": 0.9916428571428924,
+        "right_gap_ms": 1.63121428571435,
+        "sparse": true
+      }
+    ],
+    "event_truncated": false,
+    "reverse_confirmed": false,
+    "reverse_duration_ms": null,
+    "reverse_angle_deg": null,
+    "rebound_count": 0,
+    "rebounds": [],
+    "validity": "invalid",
+    "reasons": [
+      "restart_or_stick",
+      "wheel_target_restarted",
+      "new_motion"
+    ],
+    "outcome": "reverse_uncertain",
+    "quantitative": false,
+    "target_zero_ms": 1.1944761904761905
+  },
+  "timing": {
+    "seal_us": 3.7023809523809526,
+    "seal_work_us": 21.672619047619047,
+    "seal_period_us": 1688.595238095238,
+    "period_before_freeze_us": 318.13690476190476,
+    "freeze_period_us": 984.7321428571429,
+    "peak_period_us": 1772.1011904761904,
+    "queue_wait_max_us": 1017.797619047619,
+    "exit_wait_us": 863.5654761904761,
+    "first_overflow_ms": null,
+    "freeze_us": 78.49404761904762,
+    "header_crc_us": 76.6547619047619,
+    "work_us": 146.5952380952381,
+    "stack_us": 35.148809523809526,
+    "commit_us": 5.690476190476191,
+    "drain_us": 1.119047619047619
+  },
+  "rc_history": {
+    "arm_timeouts": 0,
+    "arm_gaps": 0,
+    "arm_max_age_ms": 16,
+    "last_timeout_row": 0,
+    "last_warning_row": 0,
+    "first_retained_row": 14511,
+    "window_loss": false,
+    "window_warning": false,
+    "trial_loss": false
+  },
+  "exports": [
+    {
+      "name": "sync03_main_A.hex",
+      "mtime_ns": 1798432553433535100,
+      "file_sha256": "3c1474898e542d27bda4eaa498b79e3a62fbea3e32779acf02711407fc551a4b"
+    },
+    {
+      "name": "sync03_main_B.hex",
+      "mtime_ns": 1798432557422074500,
+      "file_sha256": "3c1474898e542d27bda4eaa498b79e3a62fbea3e32779acf02711407fc551a4b"
+    }
+  ],
+  "independent_reads_verified": false,
+  "thresholds": {
+    "min_ratio": 0.8,
+    "reject_ratio": 0.5,
+    "warn_gap": 2.5,
+    "reject_gap": 5.0,
+    "crossing_window": 20,
+    "spin_rpm": 500,
+    "spin_ms": 50,
+    "spin_band": 0.25,
+    "still_rpm": 50,
+    "still_ms": 50,
+    "reverse_rpm": 100,
+    "reverse_ms": 10,
+    "boundary_ms": 1.5,
+    "restart_rpm": 80,
+    "restart_ms": 3
+  },
+  "events": [
+    [
+      397479299,
+      1,
+      11337987
+    ],
+    [
+      2460513973,
+      878,
+      1704194
+    ],
+    [
+      2850456609,
+      1044,
+      12583171
+    ]
+  ]
+}
