@@ -363,9 +363,9 @@ if (motor_feedback_fresh) {
 
 - [DJI RoboMaster C620 使用手册 PDF](https://rm-static.djicdn.com/tem/17348/RoboMaster%20C620%20Brushless%20DC%20Motor%20Speed%20Controller%20V1.01.pdf)：CAN 速率、收发帧和数据单位。
 - [DJI RoboMaster M3508 P19 使用手册 PDF](https://rm-static.djicdn.com/tem/17348/RoboMaster%20M3508%E7%9B%B4%E6%B5%81%E6%97%A0%E5%88%B7%E5%87%8F%E9%80%9F%E7%94%B5%E6%9C%BA%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8EV1.0%EF%BC%88%E4%B8%AD%E8%8B%B1%E6%97%A5%EF%BC%89.pdf)：减速比及电机参数。
-- [RoboMaster/RoboRTS-Firmware](https://github.com/RoboMaster/RoboRTS-Firmware)：官方开源固件；README 将 `chassis_task`、`gimbal_task` 作为高实时任务，并描述遥控器离线时执行器失效保护，可参考其实时任务和失效处理架构。
-- [BAOXI11/CBoard_Omni_Chassis](https://github.com/BAOXI11/CBoard_Omni_Chassis)：F4 C 板、M3508/C620 的全向底盘开源示例，供对照死区、运动学和速度闭环实现；参数不能直接移植。
-- [UESTC-LIMITI-RM/NERV 底盘实现](https://github.com/UESTC-LIMITI-RM/NERV)：可参考实际 `dt`、速度/加速度约束和故障状态组织；需将其平台和模式映射到本项目。
+- [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)：官方开源固件；README 将 `chassis_task`、`gimbal_task` 作为高实时任务，并描述遥控器离线时执行器失效保护，可参考其实时任务和失效处理架构。
+- [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)：F4 C 板、M3508/C620 的全向底盘开源示例，供对照死区、运动学和速度闭环实现；参数不能直接移植。
+- [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)：可参考实际 `dt`、速度/加速度约束和故障状态组织；需将其平台和模式映射到本项目。
 - [RoboMaster Developer Guide：底盘控制 API 目录](https://robomaster-dev.readthedocs.io/zh-cn/latest/)：了解底盘速度、轮速、相对位置等不同控制层级。
 
 ## GitHub、Gitee 与视频资料补充
@@ -380,18 +380,18 @@ if (motor_feedback_fresh) {
 
 | 仓库/源码 | 可借鉴点 | 与本项目差异及限制 |
 |---|---|---|
-| [RoboMaster/Development-Board-C-Examples 的 `17.chassis_task`](https://github.com/RoboMaster/Development-Board-C-Examples/tree/master/17.chassis_task)，[任务源码](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/chassis_task.c) | 官方 C 型板示例按模式、反馈、设定值、控制计算、CAN 输出组织底盘任务；可比较遥控离线时的 fail-safe 路径。 | 示例接线和 target 与本项目不同。只作任务流程参考，不能据此推断本项目的 CAN 映射或停车距离。 |
-| [BAOXI11/CBoard_Omni_Chassis](https://github.com/BAOXI11/CBoard_Omni_Chassis)：[`chassis_task.c`](https://github.com/BAOXI11/CBoard_Omni_Chassis/blob/main/application/chassis_task.c)、[`omni_kinematics.c`](https://github.com/BAOXI11/CBoard_Omni_Chassis/blob/main/application/omni_kinematics.c)、[`chassis_config.h`](https://github.com/BAOXI11/CBoard_Omni_Chassis/blob/main/application/chassis_config.h) | STM32F4 C 板与 M3508/C620 的全向底盘例程；可对照摇杆死区、目标速度归零后轮速 PID 继续工作的处理、离线保护、运动学拆分和限流调试。 | 其 CAN 总线、轮序、符号、周期和参数与本项目配置并不相同（本项目底盘电机使用 CAN2）；禁止直接复制。仓库标注 GPL-3.0-or-later，复用时须遵守该许可。 |
-| [UESTC-LIMITI-RM/NERV](https://github.com/UESTC-LIMITI-RM/NERV)：[`nerv_chassis.c`](https://github.com/UESTC-LIMITI-RM/NERV/blob/main/module/chassis/Src/nerv_chassis.c)、[`nerv_motor.c`](https://github.com/UESTC-LIMITI-RM/NERV/blob/main/module/motor/Src/nerv_motor.c) | 展示真实 `dt`、加速度约束、正逆运动学、里程计、离线超时和发送错误状态汇总，可借鉴模块边界与故障可观测性。 | 目标平台为 STM32H7/FDCAN，不能直接移植；一般速度斜坡若未对停止单独设定策略，也可能延长停车。仓库标注 MIT。 |
-| [RoboMaster/RoboRTS-Firmware](https://github.com/RoboMaster/RoboRTS-Firmware) | 官方固件文档描述实时任务和模块离线提示，可对照任务优先级及失效处理的组织方式。 | 文档描述不等于验证了本项目的实际停车表现，也不代表采用相同硬件。 |
-| [中科大 RoboWalker 电控培训资料](https://github.com/zzh20200527/RM_robowalker_train/blob/main/readme.md) | 目录覆盖底盘运动学/动力学、旋转矩阵、功率模型与控制、斜坡规划、小陀螺/跟随、麦轮适配和看门狗；还延伸到云台、发射机构、裁判系统，适合作为后续整车手册的课程地图。 | 属于教学资料，不是本项目 API；README 声明 CC BY-NC，不能将其内容/代码直接作为可商用素材。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)，[本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | 官方 C 型板示例按模式、反馈、设定值、控制计算、CAN 输出组织底盘任务；可比较遥控离线时的 fail-safe 路径。 | 示例接线和 target 与本项目不同。只作任务流程参考，不能据此推断本项目的 CAN 映射或停车距离。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)：[本车实现指南](../../../knowledge-base/底盘电控实现指南.md)、[本车实现指南](../../../knowledge-base/底盘电控实现指南.md)、[本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | STM32F4 C 板与 M3508/C620 的全向底盘例程；可对照摇杆死区、目标速度归零后轮速 PID 继续工作的处理、离线保护、运动学拆分和限流调试。 | 其 CAN 总线、轮序、符号、周期和参数与本项目配置并不相同（本项目底盘电机使用 CAN2）；禁止直接复制。仓库标注 GPL-3.0-or-later，复用时须遵守该许可。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md)：[本车实现指南](../../../knowledge-base/底盘电控实现指南.md)、[本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | 展示真实 `dt`、加速度约束、正逆运动学、里程计、离线超时和发送错误状态汇总，可借鉴模块边界与故障可观测性。 | 目标平台为 STM32H7/FDCAN，不能直接移植；一般速度斜坡若未对停止单独设定策略，也可能延长停车。仓库标注 MIT。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | 官方固件文档描述实时任务和模块离线提示，可对照任务优先级及失效处理的组织方式。 | 文档描述不等于验证了本项目的实际停车表现，也不代表采用相同硬件。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | 目录覆盖底盘运动学/动力学、旋转矩阵、功率模型与控制、斜坡规划、小陀螺/跟随、麦轮适配和看门狗；还延伸到云台、发射机构、裁判系统，适合作为后续整车手册的课程地图。 | 属于教学资料，不是本项目 API；README 声明 CC BY-NC，不能将其内容/代码直接作为可商用素材。 |
 
 ### Gitee：框架和模块资料
 
 | 仓库/资料 | 可借鉴点 | 核验范围及限制 |
 |---|---|---|
-| [SMBU-POLARBEAR/StandardRobot++](https://gitee.com/SMBU-POLARBEAR/StandardRobotpp) 的 [framework 文档](https://gitee.com/SMBU-POLARBEAR/StandardRobotpp/blob/master/doc/framework.md) | 文档介绍分层任务、数据流、硬件变体和参数组织，可用于整理底盘输入、状态更新、异常处理和输出边界。 | 本次核对 README/framework 文档；Gitee 底盘源码目录未能独立读取，因此不对其具体 PID 或停车实现作结论。README 标注 MIT，复用前仍须核对当前 LICENSE。 |
-| [isy-liu/basic_framework（Gitee fork；README 介绍 HNU YueLu 2022–2023 框架）](https://gitee.com/isy-liu/basic_framework) 的 [README](https://gitee.com/isy-liu/basic_framework/blob/master/README.md) | README 描述 BSP/module/app 三层和 pub-sub 数据流，并列出底盘、云台、发射等应用，可参考未来整车手册的模块划分。 | README 对应 2022–2023 赛季框架；本次未逐文件核对底盘实现。README 标注 MIT，移植前须核对目标仓库及目标文件许可。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) 的 [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | 文档介绍分层任务、数据流、硬件变体和参数组织，可用于整理底盘输入、状态更新、异常处理和输出边界。 | 本次核对 README/framework 文档；Gitee 底盘源码目录未能独立读取，因此不对其具体 PID 或停车实现作结论。README 标注 MIT，复用前仍须核对当前 LICENSE。 |
+| [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) 的 [本车实现指南](../../../knowledge-base/底盘电控实现指南.md) | README 描述 BSP/module/app 三层和 pub-sub 数据流，并列出底盘、云台、发射等应用，可参考未来整车手册的模块划分。 | README 对应 2022–2023 赛季框架；本次未逐文件核对底盘实现。README 标注 MIT，移植前须核对目标仓库及目标文件许可。 |
 
 ### 外部资料的使用规则
 

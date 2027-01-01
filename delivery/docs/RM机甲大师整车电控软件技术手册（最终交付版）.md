@@ -2,7 +2,7 @@
 
 云端精简说明：本页有 75 处原工作区资料入口标为“原 F 盘留档”。现行重建、取证和解析入口见[仓库导航](../../README.md)。
 
-> **离线源码库**　搜索项目与函数（原 F 盘留档） · [20 份源码解读](../../knowledge-base/README.md) · [AI 索引](../../knowledge-base/05_index/projects.json)。第 10 章提供源码映射。仅作阅读与迁移评审，外部项目未在本车验证。
+> [底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)提供本车源码、观测字段和验收入口。
 
 <a id="rm-section-01"></a>
 
@@ -156,7 +156,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 4. 输出撞限时记录未限幅和实际输出。可比较条件积分、积分限幅和反算抗饱和。用进入饱和、退出饱和、故障恢复三段回放检查积分状态。若目标跳变导致微分尖峰，可比较对测量微分与适度低通。
 5. 用相同工况比较上升时间、超调、稳态误差、稳定时间、饱和持续时间和峰值输出。确认基础闭环后再评估前馈。先保存基线参数并保留回退入口。
 
-外部源码可对照 [跃鹿 controller.c](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/algorithm/controller.c) 的 DWT 时基和积分处理，以及 [DJI 电机模块](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/motor/DJImotor/dji_motor.c) 的通道分组、离线状态与串级调用。内层由电调或主控负责，按具体控制模式确认，避免重叠控制。
+按本车源码核对事件入口、反馈时效与输出处理。[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-03-1"></a>
 
@@ -171,7 +171,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 | 3. 速度闭环 | 从保守 P 起步，先保持 I/D 为零。以小阶跃做正反向和回零，记录 `ChassisWheelSpeedSet[i]`、`RealSpeed`、`POut/IOut/DOut/Out`、电流命令和反馈帧年龄 | 误差收敛且无持续振荡；目标回零后输出产生可解释的减速响应。反馈失效时停止该轮闭环试验并检查保护路径 |
 | 4. 放回整车 | 保持同一参数，按架空四轮、地面低速、实际负载分段复测。重复前进、横移、转向与回零 | 轮序、方向、停机、限幅及热表现符合当次约定目标。某轮长期撞限时先查负载、方向与传动阻力 |
 
-目前 [UART1_Test.c](../references/historical/application/UART1_Test.c) 的 `ch_data[]` 大部分是拨盘量。底盘建议先用调试器读取变量、同时独立抓 CAN；如需持续波形，再单独定义底盘日志通道。诊断日志与控制环分离，每条记录带时间戳，标明索引、单位、模式和饱和状态。架空/地面两套记录分别保存。 [BAOXI 四轮 C 板任务源码](https://github.com/BAOXI11/CBoard_Omni_Chassis/blob/main/application/chassis_task.c) · [跃鹿 DJI 电机源码](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/motor/DJImotor/dji_motor.c)
+目前 [UART1_Test.c](../references/historical/application/UART1_Test.c) 的 `ch_data[]` 大部分是拨盘量。底盘建议先用调试器读取变量、同时独立抓 CAN；如需持续波形，再单独定义底盘日志通道。诊断日志与控制环分离，每条记录带时间戳，标明索引、单位、模式和饱和状态。架空/地面两套记录分别保存。 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-03-2"></a>
 
@@ -183,7 +183,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 4. **针对饱和和切换复测。** 同画 `POut+IOut+DOut`、`Out`、`DJI3508MotorCurrent[i]` 和实测 CAN 输出。旧 `IMax` 限的是 `SumError`，同时还需检查 `OutMax` 和后级限幅。用短时饱和后回到可达目标，比较退出饱和耗时及反向超调。若选择条件积分，验收饱和且误差把输出继续推向限位时停止累积，误差帮助退出限位时允许恢复。再测试模式切换和重新使能是否残留积分。
 5. **定义验收口径。** 同样初速、负载和限幅下重复正/负阶跃及回零。事先填写速度容差带、要求持续稳定的时长、允许峰值及停车距离。记录上升时间、超调、稳态误差、稳定时间、饱和持续、中位及最差停车时间。若只看到内部命令变化，结论只写指令响应。
 
-暂时保留手动整定作为基线。`USE_PID_TUNER=0` 时不能假设 UART6 调参可用；如另行启用，先核对 UART6 分工、`PidTuner_Control()` 的接管和退出路径，再在台架比较。 [本项目 PID.c](../references/historical/Algorithm/PID.c) · [本项目 controller.c](../references/historical/Algorithm/controller.c) · [跃鹿实测 dt 与 PID 改进源码](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/algorithm/controller.c)
+暂时保留手动整定作为基线。`USE_PID_TUNER=0` 时不能假设 UART6 调参可用；如另行启用，先核对 UART6 分工、`PidTuner_Control()` 的接管和退出路径，再在台架比较。 [本项目 PID.c](../references/historical/Algorithm/PID.c) · [本项目 controller.c](../references/historical/Algorithm/controller.c) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-04"></a>
 
@@ -199,7 +199,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 
 本项目 `INS_task.c` 读取 BMI088，按 DWT 计算的 `dt` 更新四元数 EKF，再输出姿态并处理去重力加速度。当前这次 EKF 调用输入为三轴陀螺和三轴加速度。六轴融合的绝对航向缺少独立观测，检查偏航漂移时应记录参考来源；电机相对角、机体 yaw 和融合连续角需分别命名。若引入 CMSIS-DSP 二阶节，依据官方公式处理反馈系数符号，离线核对冲激响应、极点稳定性和延迟，再看上板运算时间。 [Arm Biquad 文档](https://arm-software.github.io/CMSIS-DSP/latest/group__BiquadCascadeDF2T.html)
 
-云台部分先在无发射装置的姿态台架核对零位、软限位、正反向、编码器角和 IMU 角的基准。记录低幅角度阶跃及各轴角速度，比较回差、稳态漂移、超调和限位行为。底盘侧能看见的 yaw/板间数据和云台端闭环参数分别存档。姿态算法变更先用同一段日志比较，可对照 [官方 C 板 INS 例程](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/20.standard_robot/application/INS_task.c)、[跃鹿 INS 实现](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/imu/ins_task.c) 和 [Fusion AHRS 源码](https://github.com/xioTechnologies/Fusion/blob/main/Fusion/FusionAhrs.c)。核对各算法要求的角速度单位、坐标系和时间步接口。
+云台部分先在无发射装置的姿态台架核对零位、软限位、正反向、编码器角和 IMU 角的基准。记录低幅角度阶跃及各轴角速度，比较回差、稳态漂移、超调和限位行为。底盘侧能看见的 yaw/板间数据和云台端闭环参数分别存档。姿态算法变更先用同一段日志比较，可对照 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)、[本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) 和 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)。核对各算法要求的角速度单位、坐标系和时间步接口。
 
 <a id="rm-section-04-1"></a>
 
@@ -214,7 +214,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 1. **先采原始记录。** 同一采样时基录静止、匀速、变速和回零。连续相同的反馈值应结合帧年龄判断。对固定采样率的记录观察静止 RMS、峰峰值和频谱。若采样不匀，先处理时间轴后再解释频谱。
 2. **候选滤波先离线跑同一段数据。** [FIR.c](../references/historical/Algorithm/FIR.c) 的 `LowPass()` 实际是一阶递推，形式为 `y = a*x + (1-a)*y_prev`。固定 a 时，滤波时间常数随采样间隔变化。若按实测 `dt` 设计，可用 `a = dt/(tau+dt)`，并对初始化和异常间隔定义策略。FIR 线性相位滤波器要计入群延迟，陷波只在反复测到稳定干扰峰后试用。
 3. **同时验收降噪和延迟。** 记录原始/滤波 RMS、阶跃到达 50% 的时间、回到容差带的时间。用同一控制参数重跑闭环，比较超调、停车响应和 CPU 执行时间。数据更平滑但回零更慢时，不能仅凭图形认定优化成功。安全停机、指令过期判定走独立有效性路径，避免被平滑器拖延。
-4. **二阶节上 C 板前做数值核对。** 固定实测采样率，保存系数、状态初值和输入输出约定。比较桌面与板端的冲激、阶跃、稳态、跨块连续性，检查符号和浮点非有限值。确认当前 Keil 工程的 CMSIS 版本、FPU 配置和执行预算。 [CMSIS-DSP 二阶节公式](https://arm-software.github.io/CMSIS-DSP/latest/group__BiquadCascadeDF2T.html) · [F32 实现源码](https://github.com/ARM-software/CMSIS-DSP/blob/main/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c)
+4. **二阶节上 C 板前做数值核对。** 固定实测采样率，保存系数、状态初值和输入输出约定。比较桌面与板端的冲激、阶跃、稳态、跨块连续性，检查符号和浮点非有限值。确认当前 Keil 工程的 CMSIS 版本、FPU 配置和执行预算。 [CMSIS-DSP 二阶节公式](https://arm-software.github.io/CMSIS-DSP/latest/group__BiquadCascadeDF2T.html) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-04-2"></a>
 
@@ -228,7 +228,7 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 | 4. 查连续角与漂移 | `INS.Yaw`、`INS.YawTotalAngle`、轮组隔离的外部角度参考 | 跨越 ±180° 时单圈角可跳变，连续角应按实际方向连贯。记录静态偏航漂移率、转回参考位误差和慢转跟踪误差。用外部参考验收航向 |
 | 5. 调参、回放、上板 | 记录调用 `IMU_QuaternionEKF_Init()` 的参数和 `QEKF_INS.dt`。比较相同数据下的漂移、瞬态最大误差、恢复时间及门限事件 | 先修采样、单位和坐标，再分别评估 Q1/Q2、测量噪声和异常门控。每次改一组，用留出的另一段数据复验，再在 C 板测执行时间和丢样 |
 
-当前 [QuaternionEKF.c](../references/historical/Algorithm/QuaternionEKF.c) 中 `Q1/Q2` 按 `dt` 写入过程噪声项，`GyroBias[2]` 被置零。六轴条件下以重力做观测不能校正绕重力方向的绝对航向。也要区分板载姿态与云台板传来的角度，两者可能来自不同坐标系和不同采样时刻。 [本项目 BMI088 驱动](../references/historical/bsp/BMI088driver.c) · [DJI 官方 C 板 INS](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/20.standard_robot/application/INS_task.c) · [跃鹿四元数 EKF](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/algorithm/QuaternionEKF.c) · [Fusion AHRS](https://github.com/xioTechnologies/Fusion/blob/main/Fusion/FusionAhrs.c)
+当前 [QuaternionEKF.c](../references/historical/Algorithm/QuaternionEKF.c) 中 `Q1/Q2` 按 `dt` 写入过程噪声项，`GyroBias[2]` 被置零。六轴条件下以重力做观测不能校正绕重力方向的绝对航向。也要区分板载姿态与云台板传来的角度，两者可能来自不同坐标系和不同采样时刻。 [本项目 BMI088 驱动](../references/historical/bsp/BMI088driver.c) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-04-3"></a>
 
@@ -244,8 +244,8 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 
 #### 1　先冻结版本和物理接口
 
-- MG40/50 使用说明第 5、8 页（原 F 盘留档） 标有 DG40R/C7，并列出 LK can V2.36.zip。已从 [pyLKMotor 文档仓库](https://github.com/han-xudong/pyLKMotor/blob/483200e27655076c050c11ee204c89612f177588/docs/can_protocol.pdf) 收录瓴控 CAN V2.36 完整 18 页（原 F 盘留档）。这是有同版资料线索的通用协议。没有拿到厂商压缩包作逐字节比对，也未证明车上驱动固件使用哪个回包地址。
-- [达妙仓库](https://github.com/dmBots/damiao-document) 的协议 V1.4 第 32–40 页（原 F 盘留档）是历史通用参考，型号专册见本附录第 6 节。[Seeed 的物料清单](https://github.com/Seeed-Projects/reBot-DevArm/blob/main/hardware/reBot_B601_DM/readme_zh.md)也使用 DM4310(V4) 称呼，只能佐证型号叫法。DM-J4310-2EC V1.1（原 F 盘留档） 为相近型号资料，不能推定本车后缀、力矩范围、针脚或 V4 专属兼容性。
+- MG40/50 使用说明第 5、8 页（原 F 盘留档） 标有 DG40R/C7，并列出 LK can V2.36.zip。已从 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) 收录瓴控 CAN V2.36 完整 18 页（原 F 盘留档）。这是有同版资料线索的通用协议。没有拿到厂商压缩包作逐字节比对，也未证明车上驱动固件使用哪个回包地址。
+- [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) 的协议 V1.4 第 32–40 页（原 F 盘留档）是历史通用参考，型号专册见本附录第 6 节。[本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)也使用 DM4310(V4) 称呼，只能佐证型号叫法。DM-J4310-2EC V1.1（原 F 盘留档） 为相近型号资料，不能推定本车后缀、力矩范围、针脚或 V4 专属兼容性。
 - 先拿铭牌正反面、线束图、云台 Keil target 和现有参数导出。记录驱动硬件版本、软件版本、协议版本三个独立字段。达妙按协议第 38 页只读版本，另记 CAN_ID、Master ID、模式、PMAX、VMAX、TMAX、通信超时、反馈频率。瓴控记接口、ID、广播配置、转向、编码器轴端、Protect Lost Input Time、限位和故障字。禁止用恢复默认、改 ID、写零、校准或升级来探测版本。
 - 断电按板次核对供电正负、额定范围、保护、母线回馈能力和线束额定电流。通信口仅按原理图连接 H、L 和所需参考地，不把 24 V 接到信号或板上低压端。确认两端终端配置和支线，双 120 Ω 并联时断电跨 H/L 约 60 Ω 仅作排查线索。夹具需支撑俯仰重力负载并防坠，偏航限位避开线束扭转。未核实停机和独立断能路径时不进入带动力阶段。
 
@@ -311,14 +311,14 @@ AI 开始分析前先记录车型、目标板、工程路径和版本。结论�
 
 - F302 main.c（原 F 盘留档） 第 112、151 行发送和接收都用 0x140+n。can.c（原 F 盘留档） 第 59–77 行将 0x140 左移 5 位，掩码 0xFC00，标准帧匹配区间 0x140…15F，另一组为 0x280。因而 0x181 在硬件和回调两层都会被挡住。即使使用旧协议，n=32 对应 0x160 也越过第一组范围。这是示例证据，云台 C 板配置另查。
 - USB2CAN 示例（原 F 盘留档）收包减 0x140，与旧规则一致。pyLKMotor（原 F 盘留档）发送按 0x140+n，接收直接用 bus.recv，不能凭收到数据判定回包 ID。两个例子均不能证明本车版本。
-- [Gitee 跃鹿哨兵](https://gitee.com/hnuyuelurm/sentry)及 Gitee 检索仅作工程参考，未找到能将本车 DG40C7 固件号与回包地址一一绑定的可靠说明。若标签显示 V2.37，单列记录，不能自动推定等同 V2.36。
+- [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)及 Gitee 检索仅作工程参考，未找到能将本车 DG40C7 固件号与回包地址一一绑定的可靠说明。若标签显示 V2.37，单列记录，不能自动推定等同 V2.36。
 
 ##### 6.2　达妙 V4 的适用范围
 
 **判断顺序为产品全名 → 驱动硬件 → 软件及子版本 → 控制模式 → 实际报文。** 车队提供 4310、V4、DC 24 V。若确认是标准 DM-J4310-2EC V4 非 48V 版，优先比对 70xx 系列的达妙标准 CAN 协议。24 V 供电本身不足以证明额定版本，见专册第 6–7 页。
 
-1. [官网产品页](https://www.damiaokeji.com/index.php?c=show&id=125)和 [dmBots 型号库](https://github.com/dmBots/DM-J4310-2EC)区分产品修订。产品 V1.1 的说明书 V1.3（原 F 盘留档）及产品 V1.2 的说明书 V1.4（原 F 盘留档）均有 45 页，按铭牌选择。第 11–19 页为通信，第 43 页提到 70 前缀。两本的版本号不能代替软件版本，旧版通用 40 页 V1.4 仅作补充。4310M、4310P、CANopen 等另行核查。
-2. [达妙固件仓库](https://github.com/dmBots/motor-firmware)的固定提交目录摘录（原 F 盘留档）中，普通 V4 的 4310 文件名含 V7025_0002，V4-48V 含 V7125_0002。按厂商命名说明（原 F 盘留档），70 属系列，25 为该文件版本，0002 为子版本。只保存目录名证据，没有下载或刷写电机固件。旧更新日志（原 F 盘留档）里 31xx、50xx、60xx 的历史表及 V41 一控四不能替代 V4 目录。实车未必是 7025。
+1. [官网产品页](https://www.damiaokeji.com/index.php?c=show&id=125)和 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)区分产品修订。产品 V1.1 的说明书 V1.3（原 F 盘留档）及产品 V1.2 的说明书 V1.4（原 F 盘留档）均有 45 页，按铭牌选择。第 11–19 页为通信，第 43 页提到 70 前缀。两本的版本号不能代替软件版本，旧版通用 40 页 V1.4 仅作补充。4310M、4310P、CANopen 等另行核查。
+2. [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)的固定提交目录摘录（原 F 盘留档）中，普通 V4 的 4310 文件名含 V7025_0002，V4-48V 含 V7125_0002。按厂商命名说明（原 F 盘留档），70 属系列，25 为该文件版本，0002 为子版本。只保存目录名证据，没有下载或刷写电机固件。旧更新日志（原 F 盘留档）里 31xx、50xx、60xx 的历史表及 V41 一控四不能替代 V4 目录。实车未必是 7025。
 3. 对照 SDK V2 协议（原 F 盘留档）、C++ 编解码（原 F 盘留档）及上游测试源码（原 F 盘留档）。SDK V2 指库版本。标准 CAN 默认 1 Mbps 可配置。模式 1/2/3/4 对应 MIT、位置速度、速度、力位混控，普通控制 ID 偏移分别为 0、0x100、0x200、0x300，普通 DLC 为 8、8、4、8。特殊使能等帧不可按普通控制解码。反馈走 Master ID，不能只靠反馈猜模式。仅观察已有流量，不轮发四种模式。
 4. 专册第 15 页读参数表列 B0…3，SDK 的 encode_read_param 实际用 DLC 8、后四字节补零。保存真实 DLC 和原始字节，不把四字段表当成设备只接受 DLC 4 的证据。收到另一长度先记录和核对，不试发探测。能读取一种寄存器也不代表所有模式、量纲、保护功能都已验证。
 
@@ -545,21 +545,13 @@ t1-t0 / t2-t1 / t3-t2 / t4-t3 / 总距离 / 偏航变化
 
 ## 06. 开源阅读顺序
 
-| 顺序 | 资料 | 使用方法 |
-|---|---|---|
-| 1 | [RoboMaster 官方 C 板例程](https://github.com/RoboMaster/Development-Board-C-Examples) | 对照 HAL、外设、板载 IMU 和任务布局。优先核对 C 板和本项目的差异 |
-| 2 | [湖南大学跃鹿 GitHub 源码](https://github.com/HNUYueLuRM/basic_framework) · [Gitee 发布说明](https://gitee.com/hnuyuelurm/basic_framework/releases) | C 板框架参考。GitHub 已读 PID、电机和 INS 文件，Gitee 用于查发布与架构背景 |
-| 3 | [中国科大 RoboWalker 培训目录](https://github.com/yssickjgd/robowalker_train/blob/main/readme.md) | 结合现有 B 站章节学习电机闭环、前馈、坐标变换和观测器 |
-| 4 | [Arm CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP) · [x-io Fusion](https://github.com/xioTechnologies/Fusion) | 算法对照与离线回放。核对 F407、编译工具链、内存和运算耗时 |
-| 5 | [Meta-Embedded-NG](https://github.com/Meta-Team/Meta-Embedded-NG) | 可参考模块组织。其目标为 H723 达妙板，外设和构建配置与本项目不同 |
+本车代码按接收、目标生成、四轮分配、轮速环与输出组织。先读[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)，按页内链接查看源码和原始记录。
 
 <a id="rm-section-06-1"></a>
 
 ### 06.1 资料查阅的交付物
 
-每次只选一项要解决的问题，例如设备离线、控制周期或滤波延迟。先读上游对应的入口函数和配置，记录上游版本、调用顺序、输入/输出、状态更新与失效条件；再在本机逐项找对应位置。找不到对应模块时，先写缺口和最小替代方案，不能用外部函数名代替本机证据。结果填写[第 10.2 节方案对照单](#source-adaptation-card)。
-
-例如比对官方设备检测时，检索上游 `detect_hook` 对状态的更新条件、检测任务如何报告离线，以及控制函数是否读取该结果。然后核对步兵 `g_rc_can_last_tick` 的刷新位置、模式选择所读的量和最终 `CAN_cmd_chassis()`。交付一张「来源／何时有效／过期时谁处理／当前输出是否读该状态」的表，附一条正常到帧和一条停发场景作为未来回归入口。 [官方检测源码](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/detect_task.c)
+复用控制方法时以本车实际编译路径、轮序、单位、方向和限幅为检查项。记录同一输入下的目标、反馈、输出与时标，用原始日志复核差异。
 
 <a id="rm-section-07"></a>
 
@@ -686,7 +678,7 @@ Test-Path -LiteralPath $keilExe
 
 **步兵 C 板已确认。** `HardFault_Handler()` 停在循环，`Error_Handler()` 当前为空。目标选用 `heap_4`，已开启栈水位 API，源码有 `ModeChoose_high_water`、`ChassisMode_High_Water`。HAL 配置未启用 IWDG/WWDG 模块，硬件选项字节仍需另查。现有代码可给出观察入口，历史故障及重启原因需要现场证据。 [异常入口](../references/historical/Src/stm32f4xx_it.c) · [启动代码](../references/historical/Src/main.c) · [工程配置](../references/historical/MDK-ARM/chassis_task.uvprojx) · [FreeRTOS 配置](../references/historical/Inc/FreeRTOSConfig.h)
 
-外部参考核读了 CMSIS 中的 SCB 定义及 Interrupt 的异常栈帧、精确和非精确 BusFault 示例。 [Arm CMSIS 5.9.0 源码](https://github.com/ARM-software/CMSIS_5/blob/5.9.0/CMSIS/Core/Include/core_cm4.h) · [Interrupt 的 Cortex-M HardFault 调试](https://interrupt.nordicsemi.com/blog/cortex-m-hardfault-debug/)
+按本车源码核对事件入口、反馈时效与输出处理。[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-09"></a>
 
@@ -769,162 +761,65 @@ Test-Path -LiteralPath $keilExe
 
 **步兵 C 板已确认。** 两路 `AutoBusOff`、`AutoRetransmission` 均为 `DISABLE`，CAN 的 NVIC 配置启用 RX0 IRQ，BSP 只启用 FIFO0 消息通知。当前 `CAN_cmd_chassis()` 丢弃 TX 返回值，RX 回调也未判 `HAL_CAN_GetRxMessage()` 返回值。`0x300` 业务分支按 `StdId` 进入，未在该分支核对通道、帧型和 DLC 后再刷新时间戳。无固件改动时先对照 CAN1 `0x300` 与 CAN2 `0x200/0x201–0x204`，具体邮箱失败次数、瞬时错误和对端状态留待取证。暂无证据将一秒续动归因于总线错误。 [CAN 初始化](../references/historical/Src/can.c) · [BSP 过滤与通知](../references/historical/bsp/bsp_can.c) · [CAN 收发](../references/historical/modules/motor/DJmotor/CAN_receive.c)
 
-外部参考核读了与本地 HAL 源码版本号一致的 v1.7.6，覆盖邮箱提交、通知及错误处理；当前项目以自带驱动为准。 [ST bxCAN HAL v1.7.6 源码](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/v1.7.6/Src/stm32f4xx_hal_can.c)
+按本车源码核对事件入口、反馈时效与输出处理。[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-10"></a>
 
 ## 10. 高关注开源项目对照与复用方法
 
+本车代码按接收、目标生成、四轮分配、轮速环与输出组织。先读[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)，按页内链接查看源码和原始记录。
+
 <a id="rm-section-10-0"></a>
 
 ### 10.0 断网从问题查到源码
 
-[逐项目复算与证据记录](../../knowledge-base/04_reference/offline.md) · [子模块锁定版本](../../knowledge-base/05_index/submodules.json)
-
-从知识库根目录运行以下命令。第一条校验离线检索，后两条分别查控制器和嵌套测试依赖。
-
-    python -I -X utf8 tools/verify_offline.py
-    python -I -X utf8 tools/search.py --code PIDClear --id 08 --context 4 --json
-    python -I -X utf8 tools/search.py --code UnityDefaultTestRun --id 13 --path vendor/cmock/vendor/unity --json
-
-检索范围覆盖 20 个父项目、7 个直接子模块和 2 个嵌套路径。文件路径索引 134901 条，其中 104963 条可查代码内容。点击项目页的断网复算单，先核对输入量纲、条件宏、状态和预期结果，再对照本队实际调用者。一次检索成功只能证明找到对应快照，不能证明算法已运行或适配本车。
-
-本队退档问题按 06 查目标、02 和 08 查控制器、12 查 CAN 提交、16 查时间配准，最后回到第 13.14 节。记录子模块自己的 revision，不以父仓库提交代替。RMCS 外部依赖不装入 F407，FreeRTOS 第三方端口不替换现有端口，Ceedling 的测试替身仅在主机使用。
-
-[按项目查源码与验证方法](../../knowledge-base/README.md) · [手册 36 个引用的本地对照](../../knowledge-base/04_reference/links.md) · [全向轮退档排查示例](../../knowledge-base/04_reference/spin.md)
-
-
-本节按“项目相关性、是否能读到对应实现、能否迁移、是否有验证方法”选材。星数用于找候选，验收看实际接口、代码和测量。GitHub 星数记录于 2026-12-27（北京时间），取仓库 API 的 `stargazers_count`。Gitee 页面版本和缓存不同，下面注明可见口径，不与 GitHub 星数相加。算法库和整车项目分组看。
-
-| 项目与关注度 | 本次核对的实现或资料 | 本手册采用的办法 |
-|---|---|---|
-| [RoboMaster C 板例程](https://github.com/RoboMaster/Development-Board-C-Examples) · 650 | [底盘任务](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/chassis_task.c)、[设备检测](https://github.com/RoboMaster/Development-Board-C-Examples/blob/master/17.chassis_task/application/detect_task.c) | 离线与恢复分别判定，明确检测与控制输出边界。C 板也要重核对本机接线、ID 和反应时间 |
-| [RoboRTS-Firmware](https://github.com/RoboMaster/RoboRTS-Firmware) · 411 | [工程说明](https://github.com/RoboMaster/RoboRTS-Firmware/blob/icra2021/doc/en/readme.md)，用于比较实时控制和设备异常可视化 | 区分周期控制与低优先级诊断，报告任务最差周期。该行依据工程说明，不推导其制动性能 |
-| [湖南大学跃鹿 basic_framework](https://github.com/HNUYueLuRM/basic_framework) · 404；[Gitee 发布页](https://gitee.com/hnuyuelurm/basic_framework/releases) | GitHub 源文件 [daemon](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/daemon/daemon.c)、[message center](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/message_center/message_center.c)、[CAN 通信](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/can_comm/can_comm.c)；Gitee 有版本和教学资料入口，公开列表可见 400 余星 | 驱动、通信和控制职责分开；为每个数据源维护有效性及失联状态。看门狗刷新语义、消息队列长度和调度仍需按本机证明 |
-| [北理莫斯科北极熊 StandardRobot++](https://gitee.com/SMBU-POLARBEAR/StandardRobotpp/blob/master/doc/framework.md) · Gitee 文档页缓存显示 29 星 | Gitee 框架说明中的任务层、执行层、共用层及编译时车型选择。本次据架构文档整理 | 生产配置与硬件变体显式对应，从工程配置查真实目标。对具体 PID 或故障性能仍需验证对应实现 |
-| [rm-controls/rm_control](https://github.com/rm-controls/rm_control) · 316 | [Gazebo 硬件仿真实现](https://github.com/rm-controls/rm_control/blob/master/rm_gazebo/src/rm_robot_hw_sim.cpp) 的初始化及读写接口 | 让仿真端和真实端遵守同一份信号契约，先验坐标、饱和与状态机。其 ROS 接口和运行环境与 C 板工程不同 |
-| [Alliance-Algorithm/RMCS](https://github.com/Alliance-Algorithm/RMCS) · 226 | [全向轮控制源码](https://github.com/Alliance-Algorithm/RMCS/blob/main/rmcs_ws/src/rmcs_core/src/controller/chassis/omni_wheel_controller.cpp)，可见分轮反馈和控制约束输入 | 比较四轮接口、约束和车型配置分离的做法。ROS 2 控制架构用于上位机和算法对照，硬实时环仍按 C 板实测预算设计 |
-| [Arm CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP) · 1,148；[Fusion AHRS](https://github.com/xioTechnologies/Fusion) · 1,799 | [二阶节实现](https://github.com/ARM-software/CMSIS-DSP/blob/main/Source/FilteringFunctions/arm_biquad_cascade_df2T_f32.c)、[AHRS 源码](https://github.com/xioTechnologies/Fusion/blob/main/Fusion/FusionAhrs.c) | 先用同一输入验证系数、单位、延迟和数值，再以芯片负载与误差决定是否替换 |
+复用控制方法时以本车实际编译路径、轮序、单位、方向和限幅为检查项。记录同一输入下的目标、反馈、输出与时标，用原始日志复核差异。
 
 #### 10.0 补充　V7 实车参数辨识与历史回放（当前版）
 
-器件原件和页码（原 F 盘留档） · [V7 离线工程](../../knowledge-base/06_control_lab_v7/README.md)
-
-
-**目前缺少实车证据。** 未找到能确认来源、轮序和同步关系的四轮实车日志。先补下表，不能用 PID 输出代替实测电流，不能用轮速反解车速再验证打滑。V6 的候选在全部联合条件下均未达标，仍保留失败结果。V7 改进的是校准能力，不改变控制器。
-
-|优先级与输入|如何整理已有记录|不能确认时的处理|
-|---|---|---|
-|1 传动与几何|核对每轮减速箱型号，记录同步转子圈数与轮圈数的绝对值。受载滚动周长除以 2π 得 r，质心到驱动力作用线的垂距为 d，均用 m|19.2032 和 15.7647 仍是两种假设。四轮异构、偏心明显或方向未核对时停止套用对称模型|
-|2 质量与惯量|同一电池、云台姿态和载荷，四角秤读数 kg 相加，归一化为静态轮荷。偏航惯量用同配置双线摆记录，填等长平行悬线长度 L、两线全间距 D、完整周期数 n 和总秒数 t|小角度、质心居中，Iz=mgD²(t/n)²/(16π²L)。只接收已排除夹具贡献的记录，若夹具不可忽略，另算总惯量减夹具惯量并换算为等效周期。见[双线摆推导](https://physlab.org/wp-content/uploads/2017/05/Bifilar-pendulum_old.pdf#page=15)|
-|3 路面|按地面、轮材、温度分组，驱动方向匀速滑动的切向力除以同轮法向力，均用 N。每组独立建档|不能填静摩擦峰值或自由滚子方向阻力。当前每组只取一个 μ，不识别左右异质地面、动态轮荷或 creep|
-|4 电气|同步的四路转子 rpm、带符号实测转矩电流 A、仅底盘支路电压 V 与电流 A。留空载点及不同转速和负载的稳态正功率段，训练至少十点|缺电流标定、回馈功率、电池吸收能力或温度记录时不推断制动功率上限。kt 是输出轴 N·m/A，需独立核实|
-|5 运动真值|原始 CAN 命令及时间、四轮反馈、独立定位或标定视频的车体系 vx、vy、独立偏航角速度、外力和力矩、同步锚点、延迟、原始文件哈希及运行编号|单轮 V2.6、异次拼接、仅屏幕录制或约 1 秒感受均不够。推力未知的片段排除；无已知外加扰动才填 0|
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 ##### 接手已有数据
 
-1. 从 [模板](../../knowledge-base/06_control_lab_v7/templates) 复制到新目录 field，保留原始文件只读。session.json 填不同整次运行 ID、地面、独立运动来源和 r、d、kt、bus、delay。delay 仅支持 0 或 1 个 1 ms 周期，必须与命令采样位置一致。两个布尔项只有证据齐全才填 true。程序能拒绝相同 ID 和完全重复数据，仍需人工按采集批次排除重叠窗口和时间泄漏。
-2. 以 [V6 轮序](../../knowledge-base/06_control_lab_v7/host/replay7.c) 为准，0…3 的 x 投影符号为 −−++，y 为 +−−+，同正转对应负偏航。先建立物理轮、CAN ID、正负号映射，对命令和反馈同时变换。时间以 µs 计，按同步锚点校正偏移和漂移。逐行是施加命令前的状态及本拍发送值，四路 cmd 为电流指令原码，限 ±10000。仅接受从静止且无历史电流开始、至少 100 拍、严格 1 ms 连续的片段。保留原始时戳与缺帧标记，低频真值、丢帧或非固定延时不可直接补零或伪造千赫采样。原始 CAN 二进制和视频需先按来源解码对齐。
-3. mechanics.csv 至少三行正值完整重复，按列中位数估计，report.spans 给出极差端点。power_train 与 power_holdout 分次，拟合 P=P0+loss_R·ΣIq²+Σmax(0,τ·ω)/η，其中 ω=rpm·π/(30·gear)，τ=clip(kt·Iq,±4.5)。归一化最小二乘拒绝秩不足和非物理解。loss_R 是等效损耗系数，仅用于稳态评分，电压裕度仍使用原 R。回馈象限不参与拟合。
-4. train 与 holdout 按完整试次分离。程序仅对训练集搜索 4×4 个电流响应时间常数和轮端等效惯量，最小化轮速、平移、偏航 RMSE 分别除以 50 rpm、0.03 m/s、0.1 rad/s 后的和。归一化尺度仅供排序。历史回放模式 8 用已发指令覆盖控制器输出，再经过同一延迟与动力学。不能用它判断同一时刻 PID 为什么发出此命令。
-5. 先看 report.json 的 hashes、spans、training_grid，再看 comparison.csv 中观测、原模型和候选。轮速匹配但车身漂移时查摩擦与真值时钟；全部通道同向错位先查延迟；仅偏航差查力臂、轮序和 Iz；功率随电流平方偏离查电流比例。若最优落边界、近似并列、任一留出指标恶化或输入超出覆盖范围，保留候选并列明原因。not_worse 仅是相对比较。实车验收还需预先冻结传感器误差预算、停车距离、反转角、峰值功率和重复性阈值，跨地面、正反向、平移与重启独立复核。无阈值不放行，禁止自动写回固件。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 ##### 已运行的证据
 
-V1 PID 168、滤波 21、姿态 16，V2–V5 分别 2016、1152、1664、2560 条，V6 40×8=320 组。[历史回放](../../knowledge-base/06_control_lab_v7/baseline/v7/history.csv) 覆盖留有逐拍数据的 104 条，每条 3000 拍。相同模型参数下三个运动误差均为零，仅验证指令时序和回放一致性。
-
-[合成示例](../../knowledge-base/06_control_lab_v7/baseline/v7/synthetic) 使用混合运动训练、旋转留出，轮速叠加正弦扰动，另有两组各 30 个稳态功率点。预设 15.7647、17.6 kg、0.51 kg·m²、μ=0.34、3 ms、0.005 kg·m² 均按预设恢复。拟合 P0=4.510 W、loss_R=0.2292、η=0.7896。[留出报告](../../knowledge-base/06_control_lab_v7/baseline/v7/fit/report.json) 中转子误差 529.663→0.707 rpm，平移 0.00310→约 0 m/s，偏航 0.6694→约 0 rad/s，功率 8.841→0.0156 W。生成与拟合共用方程，缺少结构误差和真实传感器噪声，不能据此宣布实车反转已解决。[候选](../../knowledge-base/06_control_lab_v7/baseline/v7/fit/candidate.json) 仅用于检查流程。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 ##### 电脑端操作
 
-Windows PowerShell 在 V7 工程目录执行，依赖 Python 标准库和 MinGW GCC。输出目录须为新名称。
-
-```powershell
-$env:Path="gcc;"+$env:Path
-& python -I -X utf8 verify.py
-& python -I -X utf8 run.py --out replay
-& python -I -X utf8 verify.py replay
-& python -I -X utf8 calibrate.py fit baseline/v7/synthetic check_fit
-```
-
-以后有数据再用 `calibrate.py fit field field_result`。单轮日志用 `calibrate.py trace26 trial.csv`，需要 tools/parse_trace.py 导出的完整 1200 行和同名 trial.json。仅统计缺失反馈年龄、第二次 PID 有值行数和最大绝对轮速，同时显示原评级与双读标志，不验证原始二进制完整性。不能将此摘要当作四轮辨识输入。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　V6 全向轮耦合、摩擦与功率（历史基准）
 
-参数、公式和复现（原 F 盘留档） · 仿真曲线（原 F 盘留档） · 逐项数据（原 F 盘留档） · 主机动力学（原 F 盘留档） · 试验和评分（原 F 盘留档） · 校准表（原 F 盘留档）
-
-**证据层级**　[DJI M3508 P19](https://cdn-hz.robomaster.com/robomasters/public/document/RoboMaster%20M3508%20P19%20Brushless%20DC%20Gear%20Motor%20V1.0.pdf#page=6) 的减速比为 3591/187≈19.2032，输出侧参考转矩常数 0.3 N·m/A。[C620](https://cdn-hz.robomaster.com/robomasters/public/document/RoboMaster%20C620%20Brushless%20DC%20Motor%20Speed%20Controller%20V1.01.pdf#page=14) 的 ±16384 对应 ±20 A 转矩电流，转子速度为 rpm。本队 ChassisTask.h 写 15.7647、直径 0.164 m、轮臂 0.20 m。齿比使轮周速度换算相差约 21.8%，未核实装车版本。代码目标与反馈 X 符号相反，轮序与几何映射要另核。车重 16 kg、偏航惯量 0.42 kg·m²、摩擦系数 0.55 和电流响应 2 ms 为模拟假设。
-
-- 本队 ChassisModeTask.c:261–286、PIDInit.c:13–15 与 ChassisTask.c:69–72 对应纯旋转自保分支。外环饱和 −15600 时四轮目标 +3120 rpm。SuperCap_Control_Update 中 90 W 为通知值。V6 的 board 以此做预算假设，不代表原速度环执行限功率。未仿真 RC 旧帧与模式切换过程。
-- 用四轮接触速度差驱动平滑库仑摩擦，反作用力同时更新轮与平面刚体。制动分配对陈旧反馈轮撤力，在可行区内近似保持合力和偏航力矩。取电与机械吸收分开估计。没有母线实测、温升或再生回充证明。AI 先读 profiles.json 和输入，再对齐 ms=1000，检查 rpm、meas、age_ms、sent、amp、slip、force、wz_radps 与世界坐标轨迹。
-- 40 场景 × 8 策略，board 原双算 194 ms、36.07° 总转角、0.258° 反向角；低摩擦 board_slick 501 ms、99.59°、0.122°。低摩擦延长同向滑行，不单独解释反向力矩。低摩擦平移四轮与车身达标差 88 ms，不等同于通信延迟。
-- board 的 power 仅停车限功率，197 ms、38.75°；both 再加分配后 262 ms、51.80°。后者减少滑移耗散却延长刹停。无候选通过全部联合条件。always 全程限额改变入口，不直接比较制动。V1–V5 已全量复跑，V6 独立副本复编复跑，历史 956 份与 V6 新增 147 份 CSV 哈希核验通过。未修改固件、未上车，不将本模型当成实车标定。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　V5 起步限额、抗饱和与缺帧制动（历史基准）
 
-实验手册（原 F 盘留档） · 对照图表（原 F 盘留档） · 逐项数据（原 F 盘留档） · 四轮合计（原 F 盘留档） · 控制代码（原 F 盘留档） · 评分（原 F 盘留档）
-
-**结论**　单轮仿真中没有候选同时满足控制负担、制动、重启和超调要求。256 个条件 × 10 种策略，原 208 条件与新增 48 条件分别统计。double 为判据基准，scaled 为 V4 对照。历史 V1–V4 全量复跑。当前仅有命令和模拟轴速，没有实测电压、电流、能耗或温升。
-
-- cap 对交接前 16 ms 施加命令平方额度与速度乘积上限。backcalc 每拍在原双算完成后仅回算一次，按受限命令与未限幅输出之差修正积分并保留原限幅。与 cap 相比旧组 184/208 的起步积分轨迹有变化，严格通过数仍为零。回算不能补偿所有限额引起的起步误差。
-- gap 使用末次速度、减速率及旧命令估计允许的制动命令时间积分，限制每拍幅度，13–18 ms 淡出，18 ms 起撤力。保留 V4 起步策略。旧组联合 118→128、严格 114→124，增量集中在 unseen。原压力组仍为 12/24，额外极端组仍为 4/32。30 拍缺帧的平均正向电机轴角 179.59°→144.25°，原双算为 127.61°。新增 48 个条件里，V4 和 gap 联合均为 8/48；60 拍断反馈叠加阻力时最坏反速 22.31→29.94 rpm。
-- budget 组合上述三项，旧组起步前 30 拍命令 RMS 增加数由 208 降至 0，但 207 个条件重启跟踪误差变大，170 个条件制动前 200 拍命令 RMS 增大。64 个四轮组合中，起步命令平方积分均未增加，瞬时合计平方峰值仍有 13 个增加。按时间分配单轮制动，未做真实轮间力矩重分配。
-- AI 按 case、seed、direction、wheel 对齐行。先看 full，再分解 smooth、load_ok、overshoot。load_ok 同时检查三段 RMS 和停车、起步窗口各自的命令平方积分、绝对命令速度乘积积分及两种峰值。全部候选 full 均为零。不得用较低的起步 RMS 推断实际功耗下降，不能把另一策略的停车成绩归给限额策略。当前模型不支持直接部署结论。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　V4 缺帧预测、积分释放与平滑重启（历史基准）
 
-复现和判据（原 F 盘留档） · 结果曲线（原 F 盘留档） · 逐组记录（原 F 盘留档） · 监督控制代码（原 F 盘留档） · 评分（原 F 盘留档）
-
-**主机证据**　已复跑 V1 至 V3，新增 208 个条件 × 8 种策略共 1664 行。独立目录重编译复跑，673 份 CSV 哈希和各版汇总一致。保留 V3 原双算配对门槛。下面比较 confirmed 与 scaled，所有参数均为合成单电机实验值。
-
-- 年龄超过 1.5 ms 后，用最后转速幅值和限幅减速率做不跨零线性预测。6–8 ms 衰减，达到 8 ms 撤力。方向来自末次反馈，无法知道真实轮速是否已经反向。30 拍断反馈时正向轴角均值从 240.55° 降至 179.59°，仍高于原双算 127.61°，0/8 通过。
-- 保持偏置与低通测量同向且幅值超过 3.5 rpm 时释放偏置，并改变保持阻尼。撤扰平均反向轴角从 9.55° 降至 1.00°，通过 4/8。外扰反向与持续逆向两组仍未通过。组合同时包含急减速增益调整，不能把所有改善归给预测。
-- 退出停车立即清保持状态，仅在非零目标不变时限速交接最多 16 ms，首拍变化不超过原始指令差的 90%，同向误差时附加最高 26% 衰减补偿。停车前 1000 拍输出逐点与原双算一致。目标变化立即退出，未验证连续变目标场景。
-- 原 144 组联合通过 95→102，严格通过 49→98。原压力 9→12/24，原额外极端组 0→4/32。新 64 组联合通过 8→16。联合仍允许微反转，原组严格零反速仅 48/144。新增 smooth 同时检查起步首拍及前 30 拍最大命令差不变差。
-- 以原双算为基准，scaled 在 208 组中有 46 组正向角增加，4 组停稳更慢，6 组重启误差增加，18 组超调增加，全部起步前 30 拍命令 RMS 增加。未达到全工况无退化，不可直接移植。AI 应按 case、seed、direction、wheel 对齐 double、confirmed、forecast、release_pi、combined、slew、blend、scaled；除 strict 和 smooth，另报 overshoot、start_rms、effort 与失败工况。轴角和命令不代表实车距离或实测电流。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　V3 反馈新鲜度、制动增益与停车保持（历史基准）
 
-实验和判据（原 F 盘留档） · 分组与曲线（原 F 盘留档） · 逐项记录（原 F 盘留档） · 主机控制器（原 F 盘留档） · 实验脚本（原 F 盘留档）
-
-**离线证据**　复跑 V1 全部 205 组和 V2 的 2016 行配对，V3 对 144 个条件比较八个策略，新增 1152 行。独立重编译后共 495 份 CSV 一致。下面的 confirmed 方案按原双算启动，停车前 1000 拍的命令、速度和积分逐点不变。退出停车清独立状态，但重启头 200 拍有 77/144 组误差增加，最大增加 1.798 rpm。不能承诺正常行驶全过程无影响。
-
-- 反馈年龄超过 1.5 ms 时停止使用旧速度，仿真撤掉命令并清保持量，恢复两拍限制增益。快速对象使用前段绝对减速率限制比例作用。连续低于 50 rpm 超过 60 ms 且滤波转速绝对值超过 18 rpm 时才进入独立限幅保持。这些都是模型参数。模型知道采样时刻，C 板接收时间不能直接证明源数据新鲜。
-- joint 要求 ±50 rpm 停稳时间和正向轴角不增加，反速 ≤10 rpm 且反向轴角 ≤1°。相对 V2 taper，常规 54→55/56，原压力 5→9/24，追加 24→31/32。额外撤扰、反向外扰、持续逆向扰动和 30 拍断反馈均未通过，共 0/32。严格项另加 ±10 rpm 停稳、尾段 RMS ≤3 rpm、行驶不变和重启误差不增加，合计 49/144。实际峰值严格为零的仅 48/144。
-- 原压力最坏反速从 149.10 降至 14.39 rpm，但快对象平均反向角仍有 3.20°。顺行扰动末段绝对轴角由 15.05 降到 0.44°。断反馈撤力时平均正向轴角 240.55°，原双算为 127.61°，须结合反向角一起看。常规制动命令 RMS 较原双算增加约 9.5%。没有直接上板依据。
-- AI 优先查 method=confirmed、joint=0 和 strict=0；按 case、seed、direction、wheel 同时对齐 double、taper、guard_hold。看 age_ms、measured、command、I_or_bias、rpm，分别分析过零、旧帧和撤扰，勿将命令当实测电流、轴角当车体角。尚未验证实际控制权、限功率、调度、通信和轮地关系。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　V2 停车算法配对复核（历史基准）
 
-复现与判据（原 F 盘留档） · 分组图表（原 F 盘留档） · 逐项记录（原 F 盘留档） · 实验代码（原 F 盘留档） · 控制适配（原 F 盘留档）
-
-**项目已确认**　ChassisTask.c:88–105、228–266 在普通分支先后计算两次，发送一次。V1 对比漏了双算禁积分。V2 同入口对照先用原双算走完停车前 1000 拍。停车期间同一反馈、D=0、IMax=0 时，单算与双算的速度轨迹相同。主要改善可由抑制重新积累解释，不能据此把实车反转归因于重复调用。改为全程单算会改变积分和重启响应。
-
-**主机结果**　保留旧基准，新增 112 个参数条件、9 种策略、全程和统一入口两种口径，共 2016 行，部分共用轨迹。加入反馈取整、命令截断、延迟、保持及持续扰动。原双算、仅单算、双算禁积分、单算禁积分在 56 组常规全程试验的平均反速分别为 37.88、43.15、0.649、0.650 rpm，平均停稳 49.04、57.29、61.32、61.23 ms。不能只查反速。
-
-**候选方案**　仅在有效退档停车且零目标时禁积分，按测量速度调整 P，60–350 rpm 加强到两倍，500 rpm 以上恢复原值，近零降低。保留正常双算的 double_taper 平均停稳 43.02 ms、正向轴角 151.86°（原 159.93°）、反速 0.306 rpm。制动命令 RMS 约增 3.8%。实验筛选要求相对原双算停稳和正向轴角都不增加，反速 ≤10 rpm、反向轴角 ≤1°，不等价于完全无反转。常规通过 54/56，追加 24/32，压力 5/24。快对象叠加延迟最坏反速 149.10 rpm，持续外扰时正向轴角最多增加 87.37°。不直接用于固件。
-
-AI 先过滤 common=0、joint=0 定位失败行，按 case、seed、direction、wheel 对齐 double，再查 common=1 分离入口差异。核对 stop10、重启误差和制动负担。未验证模式授权、反馈期限、功率、车身角度和地面摩擦。实车因果仍按第 13 章取证。滤波相位优先读 无噪声响应（原 F 盘留档），姿态真值检查见 独立复核（原 F 盘留档）。V2 独立复跑 381 份 CSV 一致，以下 V1 数据仅作历史基准。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 #### 10.0 补充　PC 端算法对照与复现（V1 历史基准）
 
-独立工程与判据（原 F 盘留档） · 结果图表（原 F 盘留档） · 来源与文件哈希（原 F 盘留档） · [AI 索引](../../knowledge-base/05_index/control_lab.json)
-
-**主机运行证据**　从本队和 03 CMSIS-DSP、08 跃鹿、10 官方 C 板例程、18 Fusion 提取函数。Python 3.12.4 与 MinGW GCC 8.1.0 在 Windows x64 编译四个程序，解压到独立目录复跑，205 组轨迹、13 份输入及 6 份指标表共 224 份 CSV 哈希一致。均为合成输入。未验证板端资源、实际指令时序或机械响应。
-
-|问题|统一评价与本轮结果|适用边界|
-|---|---|---|
-|退档反转|按四套轮参和六个负载/方向/时序场景配对。双算、单算、单算加停车禁积分的平均反速峰值依次为 37.83、44.76、0.40 rpm，平均进入并保持 ±50 rpm 的时间为 58.65、66.66、72.57 ms。|逐组数据（原 F 盘留档）中禁积分的反向轴角 24 对均下降，但最慢停稳从 117 增至 146 ms。若要求刹停时间不变则未达标。理想 stop 标志不能替代第 13 章的现场证据。|
-|速度滤波|三种噪声种子（原 F 盘留档）下 EMA α=0.171796 的噪声 RMS 为 0.0381，10 Hz 滞后 4.59 ms。DF2T30 为 0.0302、7.69 ms，阶跃超调 4.46%。|在 1 kHz 下先给出滞后预算，再按噪声筛选。采样率变化必须重算系数。|
-|姿态|四个场景（原 F 盘留档）中两份 EKF 逐点相同。混合扰动下本队倾角 RMSE 0.977°，Fusion 门控版 0.575°，无门控 2.415°。|无偏低噪声下本队误差更低。门控不能消除六轴航向漂移，拒绝标志与矩阵返回码含义不同。|
-
-AI 先查索引中的 paths 和 sources，再读实验说明。在 06_control_lab 下运行 `python -I -X utf8 run.py --out replay`，随后 `python -I -X utf8 verify.py replay`。已有目录需换名。报告给出工况、参数、原始轨迹、最坏值及退化项。定位停车问题先对齐目标归零、积分输出、真速度和命令。模型未覆盖旧帧转发、模式旋转、地面打滑，不能据此改动固件。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 <a id="rm-section-10-1"></a>
 
 ### 10.1 将开源参考变成一项本机改动
 
-先记录上游仓库、分支或提交、文件、许可和已核对的行为，并填写“本机对应函数、预期收益、影响的接口、要测的变量、失败回退”。例如借鉴设备检测时，本机先把“CAN 帧到达”和“源端有效样本更新”分成两个观测项，再用重复帧、旧样本和恢复场景验收；直接复制另一队默认超时无法证明解决了本机的问题。若只能阅读文档，把结论标为架构参考。将设计思路用于自行实现与复制外部代码分别登记，实际复用须核对对应文件和版本的许可证。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 <a id="source-adaptation-card"></a>
 
@@ -932,16 +827,7 @@ AI 先查索引中的 paths 和 sources，再读实验说明。在 06_control_la
 
 ### 10.2 开源方案对照单：从资料变成一条改动
 
-| 填写项 | 用设备离线检测做示例 |
-|---|---|
-| 本机症状、工况与证据 | 回中后续动；已知底盘按到帧时间判过期。实车是否持续收到旧指令仍需双路抓包 |
-| 上游证据、版本和许可 | DJI 设备检测的 `detect_hook` 与检测任务、跃鹿 daemon 的刷新和离线回调。复制文件前另查该版本许可 |
-| 准备引入的最小行为 | 把到帧状态与源样本新鲜度分开；先确认源序号语义、复位和回绕规则，再决定是否使用该字段 |
-| 本机写入、读取与输出位置 | 写入 `CAN_receive.c`，读取 `ModeChoose_Task.c`，最终输出 `Chassis_Task()` 的发送路径 |
-| 观测与判据 | 比较正常相同值、重复旧样本、停发、恢复。有效样本才允许更新有效状态，恢复不得重新提交旧目标；时间上限按本机契约填写 |
-| 暂停条件、影响与回退 | 单端拿不到源样本时先标明缺口；两端协议变更需配套；保留原协议、镜像和参数版本 |
-
-其他素材沿用同一张表。仿真模块以接口与状态变化为断言；滤波和 AHRS 必须对同一份数据做前后对照；改变调度方式应记录最大间隔及超期次数。没有原始证据时只交付候选方案及待验证字段。
+用既有低幅记录复算分配符号和输出方向。修改前保存基线，修改后分别核对正常跟随、居中退档和带平移退档。
 
 <a id="rm-section-11"></a>
 
@@ -951,7 +837,7 @@ AI 先查索引中的 paths 和 sources，再读实验说明。在 06_control_la
 
 ### 11.1 控制权、反馈和输出的共用约定
 
-根据官方例程的设备检测、跃鹿的数据发布和 Gitee 的分层任务设计，一般可以让通信模块提交**有时间和来源的有效样本**，模式层选择**当前控制权和目标**，执行层用**受限目标和当前反馈**计算并输出。每个执行器有清楚的最终输出写入点，日志能看到选中的来源及拒绝原因。
+按本工程的输入、模式和执行层划分，让通信模块提交**有时间和来源的有效样本**，模式层选择**当前控制权和目标**，执行层用**受限目标和当前反馈**计算并输出。每个执行器有清楚的最终输出写入点，日志能看到选中的来源及拒绝原因。
 
 | 环节 | 设计检查 | 回归条件 |
 |---|---|---|
@@ -1502,7 +1388,7 @@ AI 可以独立做工程盘点、静态调用链分析、接口映射、离线�
 | 遥控或目标过期、来源撤销、确认退档但旧旋转目标还在途，四轮反馈及输出链健康 | 立即屏蔽旧 W。若团队批准了受限制动，由独立停止分支生成四轮零目标，禁积分、限流、限时，逐拍复核反馈。到停稳或制动期限时转约定无驱动状态；反馈或总线恶化立即升级。制动限值未定时不启用该分支 | 正常退档等待期间可在匹配的新目标到达时转 C 或普通控制；真实失联或目标任务超时必须走恢复门控。新目标覆盖后禁止补发在途旧目标 |
 | 所有许可有效 | 由唯一获准来源计算四轮。合格的纯旋转退档进入 C，其他有效驾驶走正常环 | C 是 RC 所有权内的子状态。普通再起步不要求重新解锁 |
 
-发送失败常在本拍计算之后才被发现。此时记录“已计算、未确认送达”，立即封锁后续旧请求，不得在同拍再算一次 PID。恢复前重建控制器历史。受限制动的限流、最长时间以及无驱动状态均需设备依据和实测，禁止直接采用正常 OutMax 作为故障制动限值。邮箱处理参考 [ST bxCAN HAL v1.7.6](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/v1.7.6/Src/stm32f4xx_hal_can.c)。
+发送失败常在本拍计算之后才被发现。此时记录“已计算、未确认送达”，立即封锁后续旧请求，不得在同拍再算一次 PID。恢复前重建控制器历史。受限制动的限流、最长时间以及无驱动状态均需设备依据和实测，禁止直接采用正常 OutMax 作为故障制动限值。邮箱处理参考 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)。
 
 **3. 控制权交接实施顺序。** 在 Chassis_Task 建议增加文件内仲裁函数，输出 owner、owner_epoch、output_policy、fault_bits 和 reason。来源和输出策略分开保存。有效驾驶来源同一时刻最多一个，故障制动由专用停止分支执行。
 
@@ -1827,7 +1713,7 @@ AI 可以独立做工程盘点、静态调用链分析、接口映射、离线�
 1. **前提** 只有目标板已运行与 AXF 相符的 V2.6 才能读取这些记录。当前只完成编译，未烧录。主工程保留原调试设置，可能自动更新 Flash。读取已有日志只使用 [chassis_capture.uvprojx](../references/historical/MDK-ARM/chassis_capture.uvprojx) 和同目录同名 uvoptx（本地档案），两者必须一起保存。它们与主工程共享源码、目标名及输出目录，采集期间禁止重新构建。新生成工程后重新核对配置。
 2. 运行 `python -I tools/check_capture.py`。预检只读本地文件，核对单目标、两工程差异、启动设置、驱动与选项唯一性、配置中 Horco CMSIS-DAP v2 序列号 486655686414、ARM ELF32 数据符号及所在 RAM 区、MAP 地址和长度、[独立版本清单](../references/historical/MDK-ARM/trace_v26_manifest.json) 的 SHA256。STOP 时先保留日志，核查差异。预检不能识别实际连接的探针、板卡、运行镜像或是否发生复位。更换探针先核实身份并更新预期配置，不能仅修改检查项使其通过。
    - 清单按目标 FilePath、实际 .lnp 和 .d 核验 124 个目标文件、95 个链接输入、218 个去重依赖（集合有重叠）。包括 Algorithm/PID.c、链接库、启动文件、配置、检查及分析工具、AXF、MAP 和日志，含 94 个对象，共 411 项工程内文件和 8 项外部头文件。换电脑时重新核对 Keil 路径、版本和探针。
-3. 首次连接前在 Keil 界面再次核实 Utilities 的 Update Target before Debugging 关闭，Debug 的 Load Application at Startup 和 Run to main 均关闭，CMSIS-DAP Settings 中 SWD、Connect = without Stop、Reset after Connect 关闭、缓存关闭。不满足则停止，禁止用复位连接重试。配置值 -O32960 对应 SWD、SWJ 和 CONN_NO_STOP（0x80C0），未设置 BOOT_RESET。依据 [Arm 驱动说明](https://support.arm.com/documentation/101451/0100/Configure-Debugger-Driver/Configure-for-Debugging/Debug?lang=en) 和 [公开驱动选项定义](https://github.com/windowsair/elaphureLink/blob/master/elaphureLinkAGDI/DbgCM/COLLECT.H)，实际本机 DLL 与无线探针行为尚未实测。
+3. 首次连接前在 Keil 界面再次核实 Utilities 的 Update Target before Debugging 关闭，Debug 的 Load Application at Startup 和 Run to main 均关闭，CMSIS-DAP Settings 中 SWD、Connect = without Stop、Reset after Connect 关闭、缓存关闭。不满足则停止，禁止用复位连接重试。配置值 -O32960 对应 SWD、SWJ 和 CONN_NO_STOP（0x80C0），未设置 BOOT_RESET。依据 [Arm 驱动说明](https://support.arm.com/documentation/101451/0100/Configure-Debugger-Driver/Configure-for-Debugging/Debug?lang=en) 和 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)，实际本机 DLL 与无线探针行为尚未实测。
 4. 待以后允许联调且动力隔离时再验证无复位附加，保留逻辑供电，不执行下载、复位、暂停或 LOAD。无符号时可按当前 MAP 用 Memory 读首地址，检查小端 LOG1、版本 26、头长 576、行长 48、容量 1200。count、next、state、run_id 位于基址 +20、+24、+28、+32 字节。只在 state=3、count>0 且连续两次头部一致时导出。若设备不能非停机读取，停止本次导出。不要把附加成功当成镜像已匹配。
    - 附加前后运行状态核对（待硬件验证）。本次 MAP 的 g_trace_heartbeat 和 g_trace_uptime 位于 0x200001A4 与 0x200001A8，位于导出对象之外。首次获准连接时先记录板号、上电时刻和预期运行时长。间隔读取两次，关注循环计数和毫秒数是否递增。重连前后再比较计数、run_id、state、trigger_cycle 和冻结数据。计数应按 32 位回绕计算，若时间明显回退或已冻结对象丢失，停止采集。没有重连前记录时不能仅凭递增证明未复位；冻结后心跳继续递增是正常行为。避免控制期间持续刷新。
 5. 本次长度 60600 B（0xECB8），末地址=首地址+长度−1。用 [Keil SAVE](https://www.keil.com/support/man/docs/uv4cl/uv4cl_cm_save.htm) 在 Command Window 独立读两次，使用未占用的文件名。重编译后以检查脚本输出为准。 保存两次 SAVE 的命令窗口截图及时间、板号、探针号、run_id。报告 exports 列出文件名、文件系统修改时间和文件 SHA256。dual_read 只表示两个不同文件解码一致。independent_reads_verified 恒为 false，需人工核对独立操作证据，复制文件不能替代第二次 SAVE。
@@ -2365,7 +2251,7 @@ SYNC 逐拍实测仅到 +95.855 ms，恢复首拍 W=0 由 HO_ACK 和同代确认
 | 控制与输出 | 有效目标和反馈 → 有限范围内的执行器命令 | 时基、限幅、反馈失效处理、输出的唯一提交者；使能状态与请求分开观察 |
 | 诊断与工具 | 快照和事件 → 日志、复算、发布记录 | 日志频率、队列上限、丢失计数、版本可追踪性和恢复步骤 |
 
-可以在同一任务里实现多层。梳理旧代码时先画真实的调用和写入关系，再决定是否改结构。给所有可写的运动目标找到生产者、消费者与仲裁处。对于共享的多字段目标，采用项目已有的队列、临界区快照或双缓冲，让读者使用同一代数据；给单个字段加 `volatile` 不能保证多个字段来自同一帧。中断只做必要的读写和发布，不把串口格式化、等待外设或复杂控制计算绕进接收回调。 [跃鹿消息中心](https://github.com/HNUYueLuRM/basic_framework/blob/master/modules/message_center/message_center.c) · [北极熊分层任务文档](https://gitee.com/SMBU-POLARBEAR/StandardRobotpp/blob/master/doc/framework.md)
+可以在同一任务里实现多层。梳理旧代码时先画真实的调用和写入关系，再决定是否改结构。给所有可写的运动目标找到生产者、消费者与仲裁处。对于共享的多字段目标，采用项目已有的队列、临界区快照或双缓冲，让读者使用同一代数据；给单个字段加 `volatile` 不能保证多个字段来自同一帧。中断只做必要的读写和发布，不把串口格式化、等待外设或复杂控制计算绕进接收回调。 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) · [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-14-2"></a>
 
@@ -2420,7 +2306,7 @@ SYNC 逐拍实测仅到 +95.855 ms，恢复首拍 W=0 由 HO_ACK 和同代确认
 
 **步兵 C 板已确认。** CAN 回调先写 `rc_rx_data`，再单独更新 `g_rc_can_last_tick`；模式任务读 `s1`，底盘模式任务另读年龄、`ch2/ch3`。这几处读取未绑定统一的发布号，源码可定位审查点。是否出现跨帧混读，以及是否影响小陀螺退档，需要带版本的读写记录；当前 Watch 值与线上的 `0x300` 可先粗对照，无法单独证明某一控制周期读到了哪组字段。 [CAN 回调](../references/historical/modules/motor/DJmotor/CAN_receive.c) · [模式任务](../references/historical/application/ModeChoose_Task.c) · [底盘模式任务](../references/historical/application/ChassisModeTask.c)
 
-外部参考核读 FreeRTOS 长度为 1 的覆写队列与 ISR 接口，当前工程自带 V10.0.1，查接口并以本机端口规则为准。 [FreeRTOS V11.1.0 队列参考](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/V11.1.0/include/queue.h) · [项目自带队列定义](../references/historical/Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)
+按本车源码核对事件入口、反馈时效与输出处理。[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-15"></a>
 
@@ -2446,7 +2332,7 @@ SYNC 逐拍实测仅到 +95.855 ms，恢复首拍 W=0 由 HO_ACK 和同代确认
 | 速度环形式 | 先确认电调内置闭环负责哪一层，再确定 MCU 输出量。列出误差单位、积分的时基、微分来源和整个限幅链。由离散参数转成按秒更新前重新核对增益 | 同时记录 `target, feedback, dt, P, I, D, u_raw, u_applied`。正负小阶跃、回零和饱和退出按相同条件比较 |
 | 抗饱和与切换 | 候选方案可对照条件积分和反算。反算需要知道最终实际应用的限制，条件积分需判断新增积分是否继续将输出推向饱和。进入/退出模式时明确冻结、清零还是对齐积分 | 给出未限幅与实用输出差，观察恢复用时、积分是否继续同向积累、重新进入模式时输出是否突跳。 [ros2_control PID](https://control.ros.org/master/doc/api/classcontrol__toolbox_1_1Pid.html) |
 | 滤波位置 | 先分清用于指令整形、反馈滤波还是诊断展示。保留原始数据，记录采样率、滤波器初值和边界状态。离线比对噪声和相位/阶跃延时后，再决定上板位置 | 比较同一数据在固定采样率与真实时基上的效果。故障检测路径不能只看已经被平滑的量。 [CMSIS-DSP 二阶节](https://arm-software.github.io/CMSIS-DSP/latest/group__BiquadCascadeDF2T.html) |
-| 姿态状态 | 保存传感器量程、标度矩阵、安装方向和偏置；统一角速度输入及坐标定义。按静置、已知角度、动态干扰、掉样恢复顺序验证 | 记录温度、范数、创新/有效性、漂移与跨界行为。六轴偏航绝对参考不足时，以外部参考进行验收。 [Fusion AHRS 源码](https://github.com/xioTechnologies/Fusion/blob/main/Fusion/FusionAhrs.c) |
+| 姿态状态 | 保存传感器量程、标度矩阵、安装方向和偏置；统一角速度输入及坐标定义。按静置、已知角度、动态干扰、掉样恢复顺序验证 | 记录温度、范数、创新/有效性、漂移与跨界行为。六轴偏航绝对参考不足时，以外部参考进行验收。 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) |
 | 前馈与进阶控制 | 基础闭环和限幅可复现后，再识别摩擦、重力或速度前馈需求；一次只增加一项。采用模型控制时把状态、约束、模型适用范围和故障回退写成接口 | 比较误差、限幅比例、过冲与运算耗时。只有训练工况有改善时，留出至少一类独立工况检验泛化 |
 
 <a id="rm-section-15-3"></a>
@@ -2491,7 +2377,7 @@ SYNC 逐拍实测仅到 +95.855 ms，恢复首拍 W=0 由 HO_ACK 和同代确认
 
 **步兵 C 板已确认。** 默认四轮增益在 `Algorithm/PIDInit.c`，`PidTunerTask.c` 的 `tuner_handle_set()` 修改四轮 RAM 中的 P/I/D 并清控制器状态。当前 `USE_PID_TUNER=0`，这条调参路径未启用；所查路径未见把这组增益写入 Flash 的步骤。先导出本机参数及目标版本作基线。工程自带 1 MiB IROM 设备范围，实际可预留扇区必须重新核对链接产物与烧录擦除设置。 [PID 默认值](../references/historical/Algorithm/PIDInit.c) · [调参源码](../references/historical/application/PidTunerTask.c) · [Keil target](../references/historical/MDK-ARM/chassis_task.uvprojx)
 
-外部参考核读了 Zephyr NVS v4.2.0 中先写数据再写元数据的实现，以及 ST AN3969 的 STM32F40x/F41x 双扇区示例。采用完整参数的提交和恢复思路；Flash 地址按本机工程单独确认。 [Zephyr NVS v4.2.0 源码](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/subsys/fs/nvs/nvs.c) · [NVS 完整性说明](https://docs.zephyrproject.org/latest/services/storage/nvs/nvs.html) · [ST AN3969](https://www.st.com/resource/en/application_note/dm00036065.pdf)
+按本车源码核对事件入口、反馈时效与输出处理。[底盘电控实现指南](../../knowledge-base/底盘电控实现指南.md)
 
 <a id="rm-section-16"></a>
 
@@ -2510,7 +2396,7 @@ SYNC 逐拍实测仅到 +95.855 ms，恢复首拍 W=0 由 HO_ACK 和同代确认
 | 动力隔离台架 | 使用本机接口和确切板上固件，核对真实调度、DMA/CAN、出错和恢复，保存对端与总线时间 | 验证目标平台的时序及资源条件，区分仅模拟通过和实际设备通过 |
 | 模块与整车 | 先单模块、再双板、再车体验收，记录工况与外部轨迹 | 验证真实装配、负载、附着力与保护行为 |
 
-C 工程可以参考 [Unity](https://github.com/ThrowTheSwitch/Unity) 的主机断言和 [Ceedling 的外设替身示例](https://github.com/ThrowTheSwitch/Ceedling/tree/master/examples/temp_sensor)。硬件验证编排参考 [Zephyr Twister 的目标与夹具映射](https://github.com/zephyrproject-rtos/zephyr/blob/main/doc/develop/twister/index.rst)。它们是选择性参考，继续使用各队已有 Keil、CMake 或其他工具。包级回放可以借鉴 [rosbag2](https://github.com/ros2/rosbag2) 对接收时间、模拟时钟与回放的区分；回放目标应接离线模拟或隔离设备。
+C 工程可以参考 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) 的主机断言和 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)。硬件验证编排参考 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md)。它们是选择性参考，继续使用各队已有 Keil、CMake 或其他工具。包级回放可以借鉴 [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) 对接收时间、模拟时钟与回放的区分；回放目标应接离线模拟或隔离设备。
 
 <a id="rm-section-16-2"></a>
 
@@ -2576,10 +2462,10 @@ case_id / event_id / t / 原始输入 / 期望状态与限值 / 实际值 / 判�
 
 | 参考源码和许可 | 已核读内容与手册落点 |
 |---|---|
-| [Arm CMSIS 5.9.0，Apache-2.0](https://github.com/ARM-software/CMSIS_5/blob/5.9.0/CMSIS/Core/Include/core_cm4.h) | SCB 寄存器定义，[08.4 异常帧取证](#reset-fault-triage) |
-| [STM32F4 HAL v1.7.6，BSD-3-Clause](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/v1.7.6/Src/stm32f4xx_hal_can.c) | 发送请求、邮箱状态和通知，[09.4 缺帧分诊](#bxcan-triage) |
-| [FreeRTOS Kernel V11.1.0，MIT](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/V11.1.0/include/queue.h) | 单槽覆写队列与 ISR 接口，[14.4 快照核对](#control-snapshot) |
-| [Zephyr NVS v4.2.0，Apache-2.0](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/subsys/fs/nvs/nvs.c) | 数据与提交元数据的写入顺序，[15.5 参数回退](#parameter-save-rollback) |
+| [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) | SCB 寄存器定义，[08.4 异常帧取证](#reset-fault-triage) |
+| [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) | 发送请求、邮箱状态和通知，[09.4 缺帧分诊](#bxcan-triage) |
+| [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) | 单槽覆写队列与 ISR 接口，[14.4 快照核对](#control-snapshot) |
+| [本车实现与核对步骤](../../knowledge-base/底盘电控实现指南.md) | 数据与提交元数据的写入顺序，[15.5 参数回退](#parameter-save-rollback) |
 
 | 这一版覆盖 | 使用时仍要提供的本机信息 |
 |---|---|

@@ -3,7 +3,7 @@
   "scope": "PC 合成数据，无上板证据。C板 team_twice team_once team_stop_Ioff team_ema50 team_ema10 team_ema30Hz team_ekf",
   "sources": {
     "03": "CMSIS FIR9 FIR15 DF2T30 滤波与 EKF 矩阵",
-    "08": "跃鹿 hnu_limit hnu_variable hnu_dfilter 变速积分 测量微分 hnu_ekf",
+    "08": "限幅积分、变权积分与微分滤波 变速积分 测量微分 hnu_ekf",
     "10": "DJI dji_position 位置式 PID",
     "18": "Fusion fusion_base fusion_gate 加速度门控 姿态解算"
   },
@@ -40063,7 +40063,7 @@
     {
       "id": "C1",
       "file": "C1_RoboMaster Development Board Type C User Manual.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster Development Board Type C User Manual.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster Development Board Type C User Manual.pdf",
       "sha256": "2f94ecd8558a065c90b56741047c2b5f3d363323e4973d27a0f526a9651603ef",
       "pages": 21,
       "no_text": []
@@ -40071,7 +40071,7 @@
     {
       "id": "C2",
       "file": "C2_RoboMaster  开发板 C 型用户手册.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster 开发板C型原理图&位号图\\RoboMaster  开发板 C 型用户手册.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster 开发板C型原理图&位号图//RoboMaster  开发板 C 型用户手册.pdf",
       "sha256": "04353087264c7de85f163359c1d659c4d6b89604a0477628725c30c188f9bedb",
       "pages": 21,
       "no_text": []
@@ -40079,7 +40079,7 @@
     {
       "id": "C3",
       "file": "C3_RoboMaster 开发板 C 型位号图.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster 开发板C型原理图&位号图\\RoboMaster 开发板 C 型位号图.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster 开发板C型原理图&位号图//RoboMaster 开发板 C 型位号图.pdf",
       "sha256": "f76fbef43da8a0f6c7e418b159df74b382407a6d215108aa53da8d4d4b6c8ab1",
       "pages": 2,
       "no_text": []
@@ -40087,7 +40087,7 @@
     {
       "id": "C4",
       "file": "C4_RoBoMaster 开发板 C 型原理图.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster 开发板C型原理图&位号图\\RoBoMaster 开发板 C 型原理图.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster 开发板C型原理图&位号图//RoBoMaster 开发板 C 型原理图.pdf",
       "sha256": "ea964d525c755057c5b59e244d8b68c5835f69ab0fa90d7bcf33dba2c171f6e6",
       "pages": 7,
       "no_text": []
@@ -40095,7 +40095,7 @@
     {
       "id": "C5",
       "file": "C5_RoboMaster 开发板 C 型陀螺仪FPC小板位号图.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster 开发板C型原理图&位号图\\RoboMaster 开发板 C 型陀螺仪FPC小板位号图.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster 开发板C型原理图&位号图//RoboMaster 开发板 C 型陀螺仪FPC小板位号图.pdf",
       "sha256": "6876330744c73499243d178bc8cc83f8e427e8b7605f8554f08cd1956bd3a480",
       "pages": 2,
       "no_text": []
@@ -40119,7 +40119,7 @@
     {
       "id": "C6",
       "file": "C6_RoboMaster 开发板 C 型陀螺仪FPC小板原理图.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\RoboMaster 开发板C型原理图&位号图\\RoboMaster 开发板 C 型陀螺仪FPC小板原理图.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//RoboMaster 开发板C型原理图&位号图//RoboMaster 开发板 C 型陀螺仪FPC小板原理图.pdf",
       "sha256": "180f2b6baa88c4a27aa7e282723daecad6a9afe8cf21f6fb0154efb4b34d858d",
       "pages": 1,
       "no_text": []
@@ -40179,7 +40179,7 @@
     {
       "id": "LK_TOOL",
       "file": "LK_TOOL.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\20240814163623f.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//20240814163623f.pdf",
       "pages": 5,
       "sha256": "e4244c07b7dabb6316133e5b1df52661560b19801ac6647efc705b2724dadf70",
       "no_text": []
@@ -40187,7 +40187,7 @@
     {
       "id": "LK_CATALOG",
       "file": "LK_CATALOG.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\20241106093446f.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//20241106093446f.pdf",
       "pages": 101,
       "sha256": "609bd829ed03d0e9639efad6cccdb3982f0ad845e7480fd783eea5f5be4702e1",
       "no_text": [
@@ -40197,7 +40197,7 @@
     {
       "id": "LK_MG",
       "file": "LK_MG.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\20260609135629f.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//20260609135629f.pdf",
       "pages": 16,
       "sha256": "bfab01266e687db89a295f37b1fc909ab63488b28e2cc19ff4000a37eb06e92a",
       "no_text": []
@@ -40205,7 +40205,7 @@
     {
       "id": "C_TUTORIAL",
       "file": "C_TUTORIAL.pdf",
-      "source": "<LOCAL_PATH>/\LK_RM\\Development-Board-C-Examples-master\\RoboMaster开发板C型嵌入式软件教程文档.pdf",
+      "source": "<LOCAL_PATH>//LK_RM//Development-Board-C-Examples-master//RoboMaster开发板C型嵌入式软件教程文档.pdf",
       "pages": 296,
       "sha256": "82d6863804fc5ad6ee5ffa68dac0481b4ec9fb700711635e1b3cef533d450dc9",
       "no_text": []
