@@ -12,7 +12,7 @@
 
 两轮分别以首次记录到 −5 rpm 的控制样本对齐，退档前轮 0 约 3105 和 3066 rpm。电流为日志中的指令原始值。两轮数据质量评级分别为 B、C，图用于展示该采样窗口内的观测。地面验收可单独复算。
 
-[下载匿名讲义、rcseq 训练 HEX 与实测复算包](https://github.com/links135/RM-Electronic-Control-Public/releases/tag/rcseq-repro-v1)
+[下载匿名讲义、rcseq 训练 HEX 与实测复算包](https://github.com/links135/RM-Electronic-Control-Public/releases/tag/rcseq-repro-v1) · [第一次复算照这四步做](evidence/replay-quickstart.md)
 
 ## 从这里开始
 
